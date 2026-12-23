@@ -9,6 +9,7 @@ description = "日本のアニメIPは、どの国で、何から広がるか �
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
+authors = [{ name = "aozora-takata" }]
 dependencies = [
     "pandas>=2.1",
     "numpy>=1.26",
@@ -18,6 +19,9 @@ dependencies = [
     "pyyaml>=6",
     "matplotlib>=3.8",
 ]
+
+[project.urls]
+Repository = "https://github.com/aozora-takata/anime-market-analysis"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]

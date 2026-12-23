@@ -77,6 +77,9 @@ pres.addSection({ title: "表紙" });
   const s = pres.addSlide({ masterName: "COVER", sectionTitle: "表紙" });
   s.addText("日本のアニメIPは、\nどの国で、何から広がるか", { placeholder: "title" });
   s.addText("45か国のGoogle検索 × 公開日・配信日の自然実験", { placeholder: "body" });
+  s.addText("github.com/aozora-takata/anime-market-analysis", {
+    x: M, y: 6.15, w: 11.5, h: 0.4, fontSize: 14, color: C.text2, margin: 0, isTextBox: true, objectName: "cover_url",
+    hyperlink: { url: "https://github.com/aozora-takata/anime-market-analysis" } });
   s.addText("事例：ONE PIECE／ドラゴンボール／SLAM DUNK（東映アニメーション作品）　｜　2026年12月", {
     x: M, y: 6.6, w: 11.5, h: 0.4, fontSize: 14, color: C.accent2, margin: 0, isTextBox: true, objectName: "cover_meta" });
   s.addNotes("日本のアニメIPを海外に広げるとき、国ごとに最初の接点は違うのか。Google検索のデータを、統計の手法で確かめた分析です。事例は東映アニメーションの3作品です。");
