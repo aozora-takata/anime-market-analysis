@@ -1,0 +1,53 @@
+# ===== データ（容量・ライセンス・安全のため、データは一切上げない）=====
+data/*
+!data/README.md
+
+# ===== 秘密情報・認証情報 =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+secrets*
+token*.json
+
+# ===== AI ツールの設定・作業メモ =====
+.claude/
+CLAUDE.md
+**/CLAUDE.md
+_install/
+
+# ===== 公開しない作業用フォルダ =====
+archive/
+notebooks/
+private/
+
+# ===== 生成物（必要なものだけ追跡）=====
+reports/slides/deck*.pptx
+reports/slides/*.pdf
+reports/slides/theme.json
+node_modules/
+package-lock.json
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ===== OS・エディタ =====
+.DS_Store
+.Rhistory
+.RData
+.vscode/
+.idea/
+*.swp
+
+# ===== 再配布しない表（Box Office Mojo の興収の値を含む）=====
+reports/tables/A_boxoffice_data.csv

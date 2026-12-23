@@ -1,0 +1,24 @@
+"""フォルダの場所と、分析全体で共通の設定。"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG = ROOT / "config"
+RAW = ROOT / "data" / "raw"
+PROCESSED = ROOT / "data" / "processed"
+TABLES = ROOT / "reports" / "tables"
+FIGURES = ROOT / "reports" / "figures"
+
+TRENDS_JSON = RAW / "trends" / "cc_trends_2026-12-21.json"
+BOXOFFICE_CSV = RAW / "boxoffice" / "boxoffice_mojo_2026-12-21.csv"
+WDI_SMALL_CSV = RAW / "wdi" / "wdi_small_2015_2025.csv"
+WDI_FULL_CSV = RAW / "wdi" / "WDICSV.csv"
+
+BENCH = ["FR", "HK"]  # 既存拠点（比較の基準）
+TARGETS = ["VN", "IN", "SA", "AE", "EG", "NG", "KE", "ZA"]  # まだ行き届いていない地域
+EXCLUDE_EVENTS = ["JP", "KR", "CN"]  # 本国と、Google が主でない国
+SEED = 42
+
+
+def ensure_dirs() -> None:
+    for p in (PROCESSED, TABLES, FIGURES):
+        p.mkdir(parents=True, exist_ok=True)

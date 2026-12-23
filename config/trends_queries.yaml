@@ -1,0 +1,44 @@
+# Google トレンドの取得条件（data/raw/trends/*.json の中身を説明するもの）
+#
+# 取得日時: 2026-12-21T03:30:45Z（JSON の meta.fetched_at）
+# 共通の設定: 地域 = 全世界、粒度 = 国、カテゴリ = すべて、検索の種類 = ウェブ検索、
+#             検索ボリュームの少ない地域も含める。"+" は「または」、"-" は除外
+#
+# JSON のキーと中身
+#   shift|<set>|<window>  地域別の比較。各国で、そのセットの語の検索の合計を100とした割合（整数）
+#                         12か月の窓を、終わりの日を 2026-12-07〜21 で1日ずつずらして15回
+#   pre|<film>|<window>   1語だけの地域別の関心（0〜100、国どうしで比べられる）。劇場版の公開前52週
+#   ts|<film>|<country>   国別の週次の関心（国の中で 0〜100）。2021-12-01〜2026-12-21
+#
+# 語の選び方
+#   - 英語の作品名に、アラビア語・ベトナム語の現地名を "+" で足した（英字以外の検索を拾うため）
+#   - "One Piece" は服（ワンピース水着・ドレス）の検索を除外した
+#   - "Slam Dunk" はバスケットボール用語と重なるので、作品と分かる語に限った
+#   - forms_* のアニメとマンガは、言語ごとに同じ数の語をそろえた
+#   - forms_* の "game" はカードゲームを除き、カードは "card" に分けた。分析では figure + card を「グッズ・カード」とする
+
+titles:
+  one_piece: &one_piece "One Piece -dress -swimsuit -women -swimwear -bikini + ون بيس + đảo hải tặc"
+  dragon_ball: &dragon_ball "Dragon Ball + دراغون بول + دراجون بول + 7 viên ngọc rồng"
+  naruto: "Naruto + ناروتو"
+  demon_slayer: "Demon Slayer + Kimetsu no Yaiba + قاتل الشياطين + thanh gươm diệt quỷ"
+  jujutsu_kaisen: "Jujutsu Kaisen + جوجوتسو كايسن + chú thuật hồi chiến"
+
+forms_one_piece:
+  anime: "one piece anime + one piece episode + one piece tập + one piece vietsub + ون بيس انمي"
+  game: "one piece game -card + one piece games + ون بيس لعبة"
+  manga: "one piece manga + one piece chapter + one piece chap + truyện one piece + ون بيس مانجا"
+  figure: "one piece figure + one piece merch + one piece toys + ون بيس مجسم + mô hình one piece"
+  card: "one piece card + one piece cards + one piece tcg + ون بيس بطاقات + thẻ bài one piece"
+
+forms_dragon_ball:
+  anime: "dragon ball anime + dragon ball episode + dragon ball tập + dragon ball vietsub + دراغون بول انمي"
+  game: "dragon ball game -card + dragon ball games + دراغون بول لعبة"
+  manga: "dragon ball manga + dragon ball chapter + dragon ball chap + truyện dragon ball + دراغون بول مانجا"
+  figure: "dragon ball figure + dragon ball merch + dragon ball toys + دراغون بول مجسم + mô hình dragon ball"
+  card: "dragon ball card + dragon ball cards + dragon ball tcg + دراغون بول بطاقات + thẻ bài dragon ball"
+
+films:   # 劇場版の分析（pre / ts）に使う語
+  one_piece: *one_piece
+  dragon_ball: *dragon_ball
+  slam_dunk: "Slam Dunk anime + Slam Dunk manga + The First Slam Dunk + Sakuragi Hanamichi + سلام دانك"
