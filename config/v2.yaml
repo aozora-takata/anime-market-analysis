@@ -6,3 +6,4 @@ netflix_labels:            # #1 Netflix Top10 の作品に「アニメか」の�
   type_map:                # Netflix の区分 → 対応する MyAnimeList の種類
     Films: [Movie]
     TV: [TV, ONA, OVA, TV Special, Special]
+  review_strength: 強い    # 人が確かめる表（anime_review）に載せる一致の強さ（2026-12-25 決定：強いだけ）

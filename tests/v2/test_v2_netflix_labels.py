@@ -7,7 +7,7 @@ from anime_market.v2.netflix_labels import NetflixAnimeCandidates
 
 def test_compute_adds_existing_label_and_blank_decision(tmp_path):
     cfg = tmp_path / "v2.yaml"
-    cfg.write_text("netflix_labels:\n  min_members: 10\n  min_key_length: 4\n  type_map: {TV: [TV]}\n", encoding="utf-8")
+    cfg.write_text("netflix_labels:\n  min_members: 100\n  min_key_length: 4\n  type_map: {TV: [TV]}\n  review_strength: 強い\n", encoding="utf-8")
     top10 = pd.DataFrame({
         "country": ["JP", "US"], "week": pd.to_datetime(["2024-01-07"] * 2), "category": ["TV", "TV"],
         "rank": [1, 2], "show_title": ["Naruto", "Squid Game"], "season_title": [None, "Squid Game: Season 1"],
@@ -19,7 +19,11 @@ def test_compute_adds_existing_label_and_blank_decision(tmp_path):
     })
     labels = pd.DataFrame({"title": ["Squid Game"], "content_type": ["kdrama"]})
     an = NetflixAnimeCandidates(config=Config(cfg), labels_path=tmp_path / "none.csv", output_dir=tmp_path)
-    out = an.compute({"top10": top10, "mal": mal, "labels": labels})["anime_candidates"].set_index("show_title")
+    res = an.compute({"top10": top10, "mal": mal, "labels": labels})
+    out = res["anime_candidates"].set_index("show_title")
     assert out.loc["Squid Game", "existing_label"] == "kdrama"
     assert pd.isna(out.loc["Naruto", "existing_label"])
     assert (out["decision"] == "").all()
+    # 確認用の表は「強い」だけ（Squid Game は登録者20人で弱い）
+    assert res["anime_review"]["show_title"].tolist() == ["Naruto"]
+    assert res["anime_review"].loc[0, "netflix_first_year"] == 2024
