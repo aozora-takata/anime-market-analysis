@@ -1,4 +1,4 @@
-"""v2 の図（PNG）。結果の表を読んで描くだけで、数字は計算し直さない。字はヒラギノ明朝 ProN、軸は黒、強調は赤1色、図の文字に句読点は使わない。"""
+"""v2 の図（PNG）。結果の表を読んで描くだけで、数字は計算し直さない。字はヒラギノ角ゴシック（ゴシック体）、単位は [%] の形、軸は黒、強調は赤1色、図の文字に句読点は使わない。"""
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -19,7 +19,7 @@ RED, DARK, MID, LIGHT, INK, SUB = "#C8102E", "#404040", "#8C8C8C", "#D0D0D0", "#
 AXIS = "#000000"  # 軸・目盛り・軸の文字は黒（灰色にしない）
 NO_PUNCT = "、。"  # 図の文字に使わない句読点
 STYLE = {
-    "font.family": ["Hiragino Mincho ProN"],
+    "font.family": ["Hiragino Sans"],
     "font.size": 11, "axes.edgecolor": AXIS, "axes.labelcolor": AXIS, "xtick.color": AXIS, "ytick.color": AXIS,
     "axes.spines.top": False, "axes.spines.right": False, "axes.titlesize": 13, "axes.titleweight": "bold",
     "axes.titlecolor": INK, "axes.titlelocation": "left", "figure.dpi": 150, "savefig.bbox": "tight",
@@ -151,7 +151,7 @@ class Q1ShareFigure(Figure):
             ax.text(hi + 0.6, yi, f"{s:.1f}%", va="center", fontsize=9, color=INK)
         ax.set_yticks(list(y), r["label"], fontsize=10)
         ax.set_xlim(0, r["hi"].max() * 1.15)
-        ax.set_xlabel("TV の Top10 の枠のうち日本のアニメの割合（%）　線は95%区間")
+        ax.set_xlabel("TV の Top10 の枠のうち日本のアニメの割合[%]　線は95%区間")
         ax.set_title(f"日本のアニメはどの国でよく見られているか（上位{len(r)}か国）")
         ax.tick_params(axis="y", length=0)
         return fig
@@ -194,7 +194,7 @@ class Q1RegionYearFigure(Figure):
         ax.set_xticks(d.index, [f"{y}\n（{weeks[y]}週）" if weeks[y] < self.cfg["full_year_weeks"] else str(y)
                                 for y in d.index])
         ax.set_xlim(d.index[0] - 0.2, d.index[-1] + 1.2)
-        ax.set_ylabel("日本のアニメの割合（%）")
+        ax.set_ylabel("日本のアニメの割合[%]")
         ax.set_title("地域ごとの日本のアニメの割合（TV の Top10）")
         return fig
 
