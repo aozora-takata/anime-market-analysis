@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import pandas as pd
@@ -30,7 +31,8 @@ class NetflixAnimeCandidates(Analysis):
 
     def __init__(self, config: Config | None = None, labels_path: Path = paths.NETFLIX_LABELS_CSV,
                  output_dir: Path = paths.INTERIM) -> None:
-        """設定と、読み書きする場所を決める。
+        """
+        設定と、読み書きする場所を決める。
 
         入力：config — v2 の設定（省略時は config/v2.yaml）、labels_path — 手作業のラベル、output_dir — 出力先
         出力：なし
@@ -82,7 +84,36 @@ class NetflixAnimeCandidates(Analysis):
                 "decision"]
         return r[cols].sort_values("slots", ascending=False).reset_index(drop=True)
 
+    @staticmethod
+    def has_decisions(path: Path) -> bool:
+        """
+        確認用の表に、人が入れた判定がひとつでもあるかを調べる。
+        判定の列は英数字だけなので、どんな文字コードでも読める latin-1 で読む（Excel で保存した表でも失敗しない）。
+
+        入力：path — 確認用の表の場所
+        出力：判定が1つでも入っていれば True。ファイルが無いか、判定が全部空なら False
+        """
+        if not Path(path).exists():
+            return False
+        df = pd.read_csv(io.StringIO(Path(path).read_bytes().decode("latin-1")), dtype=str, keep_default_na=False)
+        return "decision" in df.columns and df["decision"].str.strip().ne("").any()
+
+    def save(self, results: dict[str, pd.DataFrame]) -> dict[str, Path]:
+        """
+        結果の表を書く。ただし、人が判定を入れた確認用の表は上書きしない（確認の作業を消さないため）。
+
+        入力：results — compute() の戻り値
+        出力：書いたファイルの場所の辞書（上書きしなかった表は含まない）。
+              上書きしなかった表の名前は self.kept に入る
+        """
+        self.kept = sorted(k for k in results if k.startswith("anime_review")
+                           and self.has_decisions(self.output_dir / f"{self.name}_{k}.csv"))
+        return super().save({k: v for k, v in results.items() if k not in self.kept})
+
 
 if __name__ == "__main__":
-    for path in NetflixAnimeCandidates().run().values():
+    job = NetflixAnimeCandidates()
+    for path in job.run().values():
         print(f"written: {path}")  # コマンドとして実行したときの表示だけ
+    for key in job.kept:
+        print(f"kept（判定が入っているので上書きしない）: {job.name}_{key}.csv")
