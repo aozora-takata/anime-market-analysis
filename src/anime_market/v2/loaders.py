@@ -1,6 +1,7 @@
 """v2 で使うデータを読むクラス。読むだけで、計算はしない。"""
 from __future__ import annotations
 
+import json
 from abc import ABC, abstractmethod
 from pathlib import Path
 
@@ -92,10 +93,10 @@ class MalAnimeLoader(Loader):
     MyAnimeList の作品一覧を読む（作品名の照合だけに使う）。
 
     入力：path — anime_entries.csv の場所
-    出力：列 mal_id, title, english, japanese, synonyms, item_type, members, start_year の表
+    出力：列 mal_id, title, english, japanese, synonyms, item_type, members, start_year, studios の表
     """
 
-    columns = ("mal_id", "title", "english", "japanese", "synonyms", "item_type", "members", "start_year")
+    columns = ("mal_id", "title", "english", "japanese", "synonyms", "item_type", "members", "start_year", "studios")
 
     def __init__(self, path: Path = paths.MAL_ANIME_CSV) -> None:
         """
@@ -108,14 +109,33 @@ class MalAnimeLoader(Loader):
 
     def read(self) -> pd.DataFrame:
         """
-        CSV から照合に要る列だけを読み、放送開始の年を取り出す。
+        CSV から照合に要る列だけを読み、放送開始の年とスタジオの名前を取り出す。
 
         入力：なし
-        出力：列 mal_id, title, english, japanese, synonyms, item_type, members, start_year の表
+        出力：列 mal_id, title, english, japanese, synonyms, item_type, members, start_year, studios の表
+              （studios は「Studio N, Cocktail Media」のようにカンマ区切りの文字列）
         """
-        use = ["id", "title_name", "english_name", "japanese_name", "synonymns", "item_type", "members", "airing_date"]
+        use = ["id", "title_name", "english_name", "japanese_name", "synonymns", "item_type", "members", "airing_date",
+               "studios"]
         df = pd.read_csv(self.path, usecols=use)
         df = df.rename(columns={"id": "mal_id", "title_name": "title", "english_name": "english",
                                 "japanese_name": "japanese", "synonymns": "synonyms"})
         df["start_year"] = pd.to_numeric(df["airing_date"].str.extract(r"(\d{4})")[0], errors="coerce").astype("Int64")
+        df["studios"] = df["studios"].map(self.parse_studios)
         return df
+
+    @staticmethod
+    def parse_studios(raw: object) -> str:
+        """
+        スタジオの欄（JSON のリスト）を、カンマ区切りの文字列にする。
+
+        入力：raw — 例 '["Studio N", "Cocktail Media"]'（空欄や壊れた値もありうる）
+        出力：例 "Studio N, Cocktail Media"。読めなければ元の文字列、空欄なら空文字
+        """
+        if not isinstance(raw, str):
+            return ""
+        try:
+            names = json.loads(raw)
+        except json.JSONDecodeError:
+            return raw.strip()
+        return ", ".join(str(n) for n in names) if isinstance(names, list) else str(names)

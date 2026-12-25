@@ -118,15 +118,17 @@ class TitleMatcher:
         出力：一致した Netflix の作品1つにつき1行の表。列は
               show_title, category, slots, n_countries, first_week,
               match_on（show_title / season_title / show_prefix）, matched_text,
-              mal_id, mal_title, mal_english, mal_type, mal_members, mal_start_year,
+              mal_id, mal_title, mal_english, mal_type, mal_members, mal_start_year, mal_studios,
               n_mal_hits（一致した MyAnimeList の作品の数）, type_ok（種類が対応するか）, strength（強い / 弱い）
               並びは strength → slots の多い順
         """
         titles = self.netflix_titles(top10)
         hits = self._netflix_keys(titles).merge(self.mal_keys(mal), on="key")
         info = mal.rename(columns={"title": "mal_title", "english": "mal_english", "item_type": "mal_type",
-                                   "members": "mal_members", "start_year": "mal_start_year"})
-        hits = hits.merge(info[["mal_id", "mal_title", "mal_english", "mal_type", "mal_members", "mal_start_year"]],
+                                   "members": "mal_members", "start_year": "mal_start_year",
+                                   "studios": "mal_studios"})
+        hits = hits.merge(info[["mal_id", "mal_title", "mal_english", "mal_type", "mal_members", "mal_start_year",
+                               "mal_studios"]],
                           on="mal_id")
         n_hits = hits.groupby("show_title")["mal_id"].nunique().rename("n_mal_hits")
         hits["order"] = hits["match_on"].map({m: i for i, m in enumerate(MATCH_ORDER)})

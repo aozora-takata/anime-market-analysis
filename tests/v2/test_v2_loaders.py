@@ -27,11 +27,18 @@ def test_mal_loader_extracts_start_year(tmp_path):
     p = tmp_path / "a.csv"
     pd.DataFrame({
         "id": [21], "title_name": ["One Piece"], "english_name": ["One Piece"], "japanese_name": ["ONE PIECE"],
-        "synonymns": ["OP"], "item_type": ["TV"], "members": [100], "airing_date": ["Oct 20, 1999 to ?"],
+        "synonymns": ["OP"], "item_type": ["TV"], "members": [100], "airing_date": ["Oct 20, 1999 to ?"], "studios": ['["Toei Animation"]'],
         "description": ["..."],
     }).to_csv(p, index=False)
     df = MalAnimeLoader(p).load()
     assert df.loc[0, "mal_id"] == 21 and df.loc[0, "start_year"] == 1999
+    assert df.loc[0, "studios"] == "Toei Animation"
+
+
+def test_parse_studios():
+    p = MalAnimeLoader.parse_studios
+    assert p('["Studio N", "Cocktail Media"]') == "Studio N, Cocktail Media"
+    assert p(float("nan")) == "" and p("broken[") == "broken["
 
 
 def test_missing_file_and_columns(tmp_path):

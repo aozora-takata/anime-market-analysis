@@ -15,7 +15,7 @@ def test_compute_adds_existing_label_and_blank_decision(tmp_path):
     })
     mal = pd.DataFrame({
         "mal_id": [20, 99], "title": ["Naruto", "Squid Game"], "english": ["Naruto", None], "japanese": ["ナルト", None],
-        "synonyms": [None, None], "item_type": ["TV", "TV"], "members": [2_000_000, 20], "start_year": [2002, 2021],
+        "synonyms": [None, None], "item_type": ["TV", "TV"], "members": [2_000_000, 20], "start_year": [2002, 2021], "studios": ["Pierrot", ""],
     })
     labels = pd.DataFrame({"title": ["Squid Game"], "content_type": ["kdrama"]})
     an = NetflixAnimeCandidates(config=Config(cfg), labels_path=tmp_path / "none.csv", output_dir=tmp_path)

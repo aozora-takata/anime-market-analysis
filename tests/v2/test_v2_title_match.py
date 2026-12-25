@@ -20,6 +20,7 @@ def _mal():
         "item_type": ["TV", "TV", "TV", "ONA"],
         "members": [1_600_000, 1_500_000, 50, 300_000],
         "start_year": [2021, 2022, 1990, 2025],
+        "studios": ["ufotable", "Wit Studio, CloverWorks", "", "TMS Entertainment"],
     })
 
 
@@ -49,7 +50,7 @@ def test_match_finds_season_and_show_titles():
     assert "Barbie" not in out.index  # 一致しない作品は出さない
     ds = out.loc["Demon Slayer: Kimetsu no Yaiba"]
     assert ds["match_on"] == "season_title" and ds["mal_id"] == 1 and ds["strength"] == "強い"
-    assert ds["slots"] == 2 and ds["n_countries"] == 2
+    assert ds["slots"] == 2 and ds["n_countries"] == 2 and ds["mal_studios"] == "ufotable"
     assert out.loc["SPY x FAMILY", "match_on"] == "show_title" and out.loc["SPY x FAMILY", "strength"] == "強い"
     assert out.loc["SAKAMOTO DAYS", "mal_id"] == 4  # 日本語題（英字）でも一致する
 
