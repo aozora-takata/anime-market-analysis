@@ -10,4 +10,4 @@ python3 errbars.py deck.pptx
 python3 theme.py deck.pptx
 mv deck.pptx "$OUT"
 rm -f theme.json
-echo "written: reports/slides/$OUT（PDF は PowerPoint の「書き出し」で作る）"
+echo "written: reports/slides/${OUT}（PDF は PowerPoint の「書き出し」で作る）"

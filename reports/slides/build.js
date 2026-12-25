@@ -299,17 +299,19 @@ pres.addSection({ title: "付録" });
 {
   const s = base("付録", "データと手法", "付録");
   const hdr = (t) => ({ text: t, options: { bold: true, color: HEX.ink } });
+  const sg = (v) => { const r = Math.round(v); return r === 0 ? "±0" : (r > 0 ? "+" : "−") + Math.abs(r); };
+  const pctCI = ([m, lo, hi]) => `${sg(m)}%［${sg(lo)}, ${sg(hi)}］`;
   const rows = [
     [hdr("問い"), hdr("データ"), hdr("手法"), hdr("主な結果")],
     ["① 入口", "Googleトレンド比較値。検索語をアニメ・マンガ・ゲーム・グッズに分け、12か月の窓を1日ずつ15通り", "丸めの揺れ U(−0.5, 0.5) を200回足した経験分布で95%区間。中心化対数比（CLR）とAitchison距離。国の差は揺れの4.8〜29倍", "NGゲーム3.62［3.45, 3.77］、VNグッズ0.09［0.06, 0.11］"],
-    ["② 劇場", "45か国の週次検索（2021-12〜2026-12）、Box Office Mojo の国別公開日", "国ごとの差の差（対照＝26週以内に未公開の国）。国でt分布。40週前の偽の日でプラセボ", "0〜3週 +72%［+40, +110］、偽の日 ±0%［−12, +13］"],
+    ["② 劇場", "45か国の週次検索（2021-12〜2026-12）、Box Office Mojo の国別公開日", "国ごとの差の差（対照＝26週以内に未公開の国）。国でt分布。40週前の偽の日でプラセボ", `0〜3週 ${pctCI(D.periods["real|w0_3"])}、偽の日 ${pctCI(D.periods["placebo|w0_3"])}`],
     ["② 配信", "同上（ONE PIECE、2023-08-31 全世界同時）", "公開前12週比の伸び。偽の日24通りで国の差の揺れ（SD 0.098）", "VN・SA z≈−7"],
   ];
   s.addTable(rows, {
     x: M, y: 1.9, w: W - 2 * M, colW: [1.2, 3.4, 4.6, 2.933], fontSize: 13, color: HEX.sub, valign: "middle",
     border: { type: "solid", pt: 0.75, color: HEX.line }, margin: [0.06, 0.08, 0.06, 0.08], rowH: [0.45, 1.25, 1.0, 0.8], objectName: "table_methods",
   });
-  source(s, "コードと再現手順：GitHub（toei-anime-market-analysis／v2）。MyAnimeListの元データは載せず、入手先へのリンクのみ");
+  source(s, "コードと再現手順：github.com/aozora-takata/anime-market-analysis（データの入手方法は data/README.md）");
   s.addNotes("手法の一覧です。詳しい方向けに、データ、手法、主な結果をまとめています。");
 }
 {
