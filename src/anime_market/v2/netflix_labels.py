@@ -2,7 +2,8 @@
 
 使い方：.venv/bin/python -m anime_market.v2.netflix_labels
 出力：data/interim/netflix_anime_candidates.csv（照合の全件）
-      data/interim/netflix_anime_review.csv（人が確かめる表。decision に anime / not_anime を入れる）
+      data/interim/netflix_anime_review.csv（強い一致）・netflix_anime_review_weak.csv（弱い一致）
+      （人が確かめる表。decision に TRUE / FALSE を入れる。判定が入っていれば上書きしない）
       どちらも GitHub には上げない
 「日本のアニメ」＝日本のスタジオが作ったアニメ（原作の国は問わない）
 """
@@ -24,7 +25,7 @@ class NetflixAnimeCandidates(Analysis):
     Netflix Top10 の作品名を MyAnimeList の作品一覧と照合し、アニメの候補を根拠つきで並べる。
 
     入力：config — 設定（節 netflix_labels）、labels_path — 既にある手作業のラベルの場所、output_dir — 出力先
-    出力：run() で、候補一覧（anime_candidates）と確認用の表（anime_review）を書き出し、その場所を返す
+    出力：run() で、候補一覧（anime_candidates）と、一致の強さごとの確認用の表（anime_review*）を書き出し、その場所を返す
     """
 
     name = "netflix"
@@ -41,7 +42,7 @@ class NetflixAnimeCandidates(Analysis):
         cfg = (config or Config()).section("netflix_labels")
         self.matcher = TitleMatcher(cfg["min_members"], cfg["min_key_length"], cfg["type_map"])
         self.labels_path = Path(labels_path)
-        self.review_strength = cfg["review_strength"]
+        self.review_sheets: dict[str, str] = cfg["review_sheets"]
 
     def load(self) -> dict[str, pd.DataFrame]:
         """
@@ -60,24 +61,25 @@ class NetflixAnimeCandidates(Analysis):
 
         入力：data — load() の戻り値
         出力：{"anime_candidates": TitleMatcher.match() の列 ＋ existing_label, decision の表,
-               "anime_review": review() の表}
+               確認用の表の名前（例 "anime_review"）: その強さの review() の表, ...}
         """
         cand = self.matcher.match(data["top10"], data["mal"])
         lab = data["labels"].rename(columns={"title": "show_title", "content_type": "existing_label"})
         cand = cand.merge(lab[["show_title", "existing_label"]], on="show_title", how="left")
         cand["decision"] = ""  # 人が確かめて anime / not_anime を入れる
-        return {"anime_candidates": cand, "anime_review": self.review(cand)}
+        sheets = {name: self.review(cand, strength) for strength, name in self.review_sheets.items()}
+        return {"anime_candidates": cand, **sheets}
 
-    def review(self, cand: pd.DataFrame) -> pd.DataFrame:
+    def review(self, cand: pd.DataFrame, strength: str) -> pd.DataFrame:
         """
-        人が確かめる表を作る。設定した強さの一致だけに絞り、確かめやすい列の順に並べる。
+        人が確かめる表を作る。指定した強さの一致だけに絞り、確かめやすい列の順に並べる。
 
-        入力：cand — compute() の anime_candidates の表
+        入力：cand — compute() の anime_candidates の表、strength — 一致の強さ（"強い" / "弱い"）
         出力：列 show_title, category, slots, n_countries, netflix_first_year, matched_text,
               mal_title, mal_english, mal_type, mal_start_year, mal_studios, mal_members, mal_id, decision の表
               （Top10 に入った回数の多い順）
         """
-        r = cand[cand["strength"] == self.review_strength].copy()
+        r = cand[cand["strength"] == strength].copy()
         r["netflix_first_year"] = pd.to_datetime(r["first_week"]).dt.year
         cols = ["show_title", "category", "slots", "n_countries", "netflix_first_year", "matched_text",
                 "mal_title", "mal_english", "mal_type", "mal_start_year", "mal_studios", "mal_members", "mal_id",

@@ -6,7 +6,9 @@ netflix_labels:            # #1 Netflix Top10 の作品に「アニメか」の�
   type_map:                # Netflix の区分 → 対応する MyAnimeList の種類
     Films: [Movie]
     TV: [TV, ONA, OVA, TV Special, Special]
-  review_strength: 強い    # 人が確かめる表（anime_review）に載せる一致の強さ（2026-12-25 決定：強いだけ）
+  review_sheets:           # 人が確かめる表：一致の強さ → 表の名前（ファイルは data/interim/netflix_<名前>.csv）
+    強い: anime_review       # 2026-12-25 確認済み（290件）
+    弱い: anime_review_weak  # 2026-12-25 決定：弱いもすべて確かめる（新しい作品ほど登録者が少なく弱くなるため）
   review_encodings: [utf-8-sig, cp932, mac_roman]   # 確認用の表を読むときに試す文字コード（Excel で保存すると変わるため）
   review_key: [mal_id, slots, n_countries, netflix_first_year, category]   # 作品名が文字化けしても行を戻せる、数字の列の組
 

@@ -2,7 +2,7 @@
 #1 人が確かめた表（netflix_anime_review.csv）から、Netflix の作品の「アニメか」のラベル表を作る。
 
 使い方：.venv/bin/python -m anime_market.v2.anime_labels
-出力：config/netflix_anime_labels.csv（列 show_title, is_anime, mal_id）
+出力：config/netflix_anime_labels.csv（列 show_title, is_anime, mal_id, strength）
       作品名とラベルだけで Netflix の元データの数字は含まないので、再現のために GitHub に上げる（2026-12-25 決定）
 """
 from __future__ import annotations
@@ -58,9 +58,9 @@ class ReviewSheetReader:
 
 class AnimeLabelBuilder(Analysis):
     """
-    確認用の表の decision を、元の候補の表と数字の列で突き合わせ、作品ごとのラベル表にする。
+    確認用の表（一致の強さごと）の decision を、元の候補の表と数字の列で突き合わせ、作品ごとのラベル表にする。
 
-    入力：config — 設定（節 netflix_labels）、review_path — 人が確かめた表、
+    入力：config — 設定（節 netflix_labels）、review_dir — 人が確かめた表のあるフォルダ、
           candidates_path — 照合の全件の表（作品名を正しく戻すため）、output_dir — 出力先
     出力：run() で、ラベル表（anime_labels）を書き出し、その場所を返す
     """
@@ -68,13 +68,13 @@ class AnimeLabelBuilder(Analysis):
     name = "netflix"
 
     def __init__(self, config: Config | None = None,
-                 review_path: Path = paths.INTERIM / "netflix_anime_review.csv",
+                 review_dir: Path = paths.INTERIM,
                  candidates_path: Path = paths.INTERIM / "netflix_anime_candidates.csv",
                  output_dir: Path = paths.NETFLIX_ANIME_LABELS_CSV.parent) -> None:
         """
         設定と、読み書きする場所を決める。
 
-        入力：config, review_path, candidates_path, output_dir（クラスの説明を参照）
+        入力：config, review_dir, candidates_path, output_dir（クラスの説明を参照）
         出力：なし
         """
         super().__init__(output_dir=output_dir)
@@ -82,7 +82,8 @@ class AnimeLabelBuilder(Analysis):
         cfg = self.config.section("netflix_labels")
         self.reader = ReviewSheetReader(cfg["review_encodings"])
         self.key = list(cfg["review_key"])
-        self.review_path = Path(review_path)
+        self.review_sheets: dict[str, str] = cfg["review_sheets"]
+        self.review_dir = Path(review_dir)
         self.candidates_path = Path(candidates_path)
 
     def load(self) -> dict[str, pd.DataFrame]:
@@ -90,10 +91,11 @@ class AnimeLabelBuilder(Analysis):
         人が確かめた表と、照合の全件の表を読む。
 
         入力：なし
-        出力：{"review": 確認用の表（全列が文字列）, "candidates": 照合の全件の表}
+        出力：{"candidates": 照合の全件の表, 確認用の表の名前（例 "anime_review"）: その表（全列が文字列）, ...}
         """
-        review, _ = self.reader.read(self.review_path)
-        return {"review": review, "candidates": pd.read_csv(self.candidates_path)}
+        sheets = {name: self.reader.read(self.review_dir / f"netflix_{name}.csv")[0]
+                  for name in self.review_sheets.values()}
+        return {"candidates": pd.read_csv(self.candidates_path), **sheets}
 
     @staticmethod
     def parse_decision(value: str) -> bool | None:
@@ -108,25 +110,29 @@ class AnimeLabelBuilder(Analysis):
 
     def compute(self, data: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         """
-        確認用の表の decision を、元の候補の表の作品名に戻してラベル表にする。
+        確認用の表ごとに decision を元の候補の表の作品名に戻し、ひとつのラベル表にまとめる。
 
-        入力：data — {"review": 確認用の表, "candidates": 照合の全件の表}
-        出力：{"anime_labels": 列 show_title, is_anime, mal_id の表（作品名の順）}
-              決めていない行・元の表と合わない行があれば ValueError
+        入力：data — {"candidates": 照合の全件の表, 確認用の表の名前: 確認用の表, ...}
+        出力：{"anime_labels": 列 show_title, is_anime, mal_id, strength の表（作品名の順）}
+              決めていない行・元の表と合わない行があれば、表の名前を添えて ValueError
         """
         cand = data["candidates"]
         cand = cand if "decision" in cand.columns else cand.assign(decision="")
-        original = NetflixAnimeCandidates(config=self.config).review(cand).astype({k: str for k in self.key})
-        review = data["review"].assign(is_anime=data["review"]["decision"].map(self.parse_decision))
-        undecided = review[review["is_anime"].isna()]
-        if len(undecided):
-            raise ValueError(f"decision が空か読めない行が {len(undecided)} 行あります：{undecided['mal_id'].tolist()[:10]}")
-        merged = original.merge(review[self.key + ["is_anime"]], on=self.key, how="outer", indicator=True)
-        if not (merged["_merge"] == "both").all():
-            raise ValueError("確認用の表と元の表で、合わない行があります（行を足したり消したりしていないか確かめる）")
-        out = merged[["show_title", "is_anime", "mal_id"]].astype({"is_anime": bool})
+        maker = NetflixAnimeCandidates(config=self.config)
+        parts = []
+        for strength, name in self.review_sheets.items():
+            original = maker.review(cand, strength).astype({k: str for k in self.key})
+            review = data[name].assign(is_anime=data[name]["decision"].map(self.parse_decision))
+            undecided = review[review["is_anime"].isna()]
+            if len(undecided):
+                raise ValueError(f"{name}：decision が空か読めない行が {len(undecided)} 行あります"
+                                 f"（mal_id {undecided['mal_id'].tolist()[:10]}）")
+            merged = original.merge(review[self.key + ["is_anime"]], on=self.key, how="outer", indicator=True)
+            if not (merged["_merge"] == "both").all():
+                raise ValueError(f"{name}：確認用の表と元の表で、合わない行があります（行を足したり消したりしていないか確かめる）")
+            parts.append(merged[["show_title", "is_anime", "mal_id"]].assign(strength=strength))
+        out = pd.concat(parts, ignore_index=True).astype({"is_anime": bool})
         return {"anime_labels": out.sort_values("show_title").reset_index(drop=True)}
-
 
 if __name__ == "__main__":
     for path in AnimeLabelBuilder().run().values():
