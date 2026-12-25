@@ -2,7 +2,8 @@
 #1 人が確かめた表（netflix_anime_review.csv）から、Netflix の作品の「アニメか」のラベル表を作る。
 
 使い方：.venv/bin/python -m anime_market.v2.anime_labels
-出力：data/interim/netflix_anime_labels.csv（列 show_title, is_anime, mal_id）
+出力：config/netflix_anime_labels.csv（列 show_title, is_anime, mal_id）
+      作品名とラベルだけで Netflix の元データの数字は含まないので、再現のために GitHub に上げる（2026-12-25 決定）
 """
 from __future__ import annotations
 
@@ -69,7 +70,7 @@ class AnimeLabelBuilder(Analysis):
     def __init__(self, config: Config | None = None,
                  review_path: Path = paths.INTERIM / "netflix_anime_review.csv",
                  candidates_path: Path = paths.INTERIM / "netflix_anime_candidates.csv",
-                 output_dir: Path = paths.INTERIM) -> None:
+                 output_dir: Path = paths.NETFLIX_ANIME_LABELS_CSV.parent) -> None:
         """
         設定と、読み書きする場所を決める。
 
