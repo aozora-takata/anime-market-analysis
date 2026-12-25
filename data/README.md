@@ -22,10 +22,10 @@ data/
 
 ### v2：Netflix の作品に「アニメか」のラベルを付ける（Issue #1）
 
-確定したラベルは `config/netflix_anime_labels.csv`（列 `show_title, is_anime, mal_id`）にあり、GitHub に上げています。作り直すときは次の順に実行します。
+確定したラベルは `config/netflix_anime_labels.csv`（列 `show_title, is_anime, mal_id, strength`）にあり、GitHub に上げています。作り直すときは次の順に実行します。
 
-1. `.venv/bin/python -m anime_market.v2.netflix_labels` で、作品名を照合した候補（`data/interim/netflix_anime_candidates.csv`）と確認用の表（`data/interim/netflix_anime_review.csv`）を作る
-2. 確認用の表の `decision` に、作品ごとに `TRUE`（アニメ）／`FALSE` を入れる。基準は「日本のスタジオが作ったアニメ（原作の国は問わない）」
+1. `.venv/bin/python -m anime_market.v2.netflix_labels` で、作品名を照合した候補（`data/interim/netflix_anime_candidates.csv`）と、一致の強さごとの確認用の表（`netflix_anime_review.csv`＝強い一致、`netflix_anime_review_weak.csv`＝弱い一致）を作る。判定が入った確認用の表は上書きしない
+2. 両方の確認用の表の `decision` に、作品ごとに `TRUE`（アニメ）／`FALSE` を入れる。基準は「日本のスタジオが作ったアニメ（原作の国は問わない）」
 3. `.venv/bin/python -m anime_market.v2.anime_labels` で、`config/netflix_anime_labels.csv` を作る
 
 `make all`（または `python scripts/run_all.py`）で、`data/processed/` と `reports/` が作られます。
