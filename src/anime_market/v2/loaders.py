@@ -10,7 +10,8 @@ from .. import paths
 
 
 class Loader(ABC):
-    """データを1つ読み、決まった列の表にそろえて返す型。
+    """
+    データを1つ読み、決まった列の表にそろえて返す型。
 
     入力：path — 読むファイルの場所
     出力：load() で、columns に並べた列をもつ表を返す
@@ -19,7 +20,8 @@ class Loader(ABC):
     columns: tuple[str, ...] = ()
 
     def __init__(self, path: Path) -> None:
-        """読むファイルを決める。
+        """
+        読むファイルを決める。
 
         入力：path — ファイルの場所
         出力：なし
@@ -28,14 +30,16 @@ class Loader(ABC):
 
     @abstractmethod
     def read(self) -> pd.DataFrame:
-        """ファイルを読み、列の名前をそろえた表にする。
+        """
+        ファイルを読み、列の名前をそろえた表にする。
 
         入力：なし
         出力：columns の列をもつ表
         """
 
     def load(self) -> pd.DataFrame:
-        """read() の結果に、決めた列がそろっているかを確かめて返す。
+        """
+        read() の結果に、決めた列がそろっているかを確かめて返す。
 
         入力：なし
         出力：columns の順に並べた表。列が足りなければ ValueError
@@ -50,7 +54,8 @@ class Loader(ABC):
 
 
 class NetflixTop10Loader(Loader):
-    """Netflix の国別 Top10（週ごと）を読む。
+    """
+    Netflix の国別 Top10（週ごと）を読む。
 
     入力：path — all-weeks-countries.tsv の場所
     出力：列 country, week, category, rank, show_title, season_title, weeks_in_top10 の表
@@ -60,7 +65,8 @@ class NetflixTop10Loader(Loader):
     columns = ("country", "week", "category", "rank", "show_title", "season_title", "weeks_in_top10")
 
     def __init__(self, path: Path = paths.NETFLIX_TOP10_TSV) -> None:
-        """読むファイルを決める。
+        """
+        読むファイルを決める。
 
         入力：path — all-weeks-countries.tsv の場所
         出力：なし
@@ -68,7 +74,8 @@ class NetflixTop10Loader(Loader):
         super().__init__(path)
 
     def read(self) -> pd.DataFrame:
-        """TSV を読み、列の名前を v2 の名前にそろえる。
+        """
+        TSV を読み、列の名前を v2 の名前にそろえる。
 
         入力：なし
         出力：列 country, week, category, rank, show_title, season_title, weeks_in_top10 の表
@@ -81,7 +88,8 @@ class NetflixTop10Loader(Loader):
 
 
 class MalAnimeLoader(Loader):
-    """MyAnimeList の作品一覧を読む（作品名の照合だけに使う）。
+    """
+    MyAnimeList の作品一覧を読む（作品名の照合だけに使う）。
 
     入力：path — anime_entries.csv の場所
     出力：列 mal_id, title, english, japanese, synonyms, item_type, members, start_year の表
@@ -90,7 +98,8 @@ class MalAnimeLoader(Loader):
     columns = ("mal_id", "title", "english", "japanese", "synonyms", "item_type", "members", "start_year")
 
     def __init__(self, path: Path = paths.MAL_ANIME_CSV) -> None:
-        """読むファイルを決める。
+        """
+        読むファイルを決める。
 
         入力：path — anime_entries.csv の場所
         出力：なし
@@ -98,7 +107,8 @@ class MalAnimeLoader(Loader):
         super().__init__(path)
 
     def read(self) -> pd.DataFrame:
-        """CSV から照合に要る列だけを読み、放送開始の年を取り出す。
+        """
+        CSV から照合に要る列だけを読み、放送開始の年を取り出す。
 
         入力：なし
         出力：列 mal_id, title, english, japanese, synonyms, item_type, members, start_year の表

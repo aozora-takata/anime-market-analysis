@@ -16,7 +16,8 @@ from .title_match import TitleMatcher
 
 
 class NetflixAnimeCandidates(Analysis):
-    """Netflix Top10 の作品名を MyAnimeList の作品一覧と照合し、アニメの候補を根拠つきで並べる。
+    """
+    Netflix Top10 の作品名を MyAnimeList の作品一覧と照合し、アニメの候補を根拠つきで並べる。
 
     入力：config — 設定（節 netflix_labels）、labels_path — 既にある手作業のラベルの場所、output_dir — 出力先
     出力：run() で、候補一覧（anime_candidates）を書き出し、その場所を返す
@@ -37,7 +38,8 @@ class NetflixAnimeCandidates(Analysis):
         self.labels_path = Path(labels_path)
 
     def load(self) -> dict[str, pd.DataFrame]:
-        """Netflix Top10・MyAnimeList の作品一覧・既にある手作業のラベルを読む。
+        """
+        Netflix Top10・MyAnimeList の作品一覧・既にある手作業のラベルを読む。
 
         入力：なし
         出力：{"top10": Top10 の表, "mal": 作品一覧の表, "labels": 列 title, content_type の表（無ければ空）}
@@ -47,7 +49,8 @@ class NetflixAnimeCandidates(Analysis):
         return {"top10": NetflixTop10Loader().load(), "mal": MalAnimeLoader().load(), "labels": labels}
 
     def compute(self, data: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
-        """照合し、既にある手作業のラベルを横に並べ、確認の欄（decision）を空で足す。
+        """
+        照合し、既にある手作業のラベルを横に並べ、確認の欄（decision）を空で足す。
 
         入力：data — load() の戻り値
         出力：{"anime_candidates": TitleMatcher.match() の列 ＋ existing_label, decision の表}

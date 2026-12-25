@@ -13,14 +13,16 @@ MATCH_ORDER = ("show_title", "season_title", "show_prefix")  # 一致の確か�
 
 
 class TitleNormalizer:
-    """作品名を、照合しやすい形（小文字・記号なし）にそろえる。
+    """
+    作品名を、照合しやすい形（小文字・記号なし）にそろえる。
 
     入力：なし
     出力：normalize() で、そろえた文字列を返す
     """
 
     def normalize(self, name: object) -> str:
-        """全角・半角をそろえ、小文字にし、文字と数字以外を取り除く。
+        """
+        全角・半角をそろえ、小文字にし、文字と数字以外を取り除く。
 
         入力：name — 作品名（空欄なら空文字）
         出力：そろえた文字列（例 "Demon Slayer: Kimetsu no Yaiba" → "demonslayerkimetsunoyaiba"）
@@ -31,7 +33,8 @@ class TitleNormalizer:
         return re.sub(r"[\W_]+", "", s)
 
     def prefix(self, name: object) -> str:
-        """最初の「:」より前だけをそろえる（シリーズ名で照合するため）。
+        """
+        最初の「:」より前だけをそろえる（シリーズ名で照合するため）。
 
         入力：name — 作品名
         出力：「:」より前をそろえた文字列。「:」が無ければ空文字
@@ -41,7 +44,8 @@ class TitleNormalizer:
 
 
 class TitleMatcher:
-    """Netflix の作品ごとに、名前の一致する MyAnimeList の作品を探し、根拠つきの候補表を作る。
+    """
+    Netflix の作品ごとに、名前の一致する MyAnimeList の作品を探し、根拠つきの候補表を作る。
 
     入力：min_members — これ未満の登録者数の作品との一致は「弱い」とする
           min_key_length — 照合に使う名前の最短の長さ
@@ -50,7 +54,8 @@ class TitleMatcher:
     """
 
     def __init__(self, min_members: int, min_key_length: int, type_map: dict[str, list[str]]) -> None:
-        """照合の条件を決める。
+        """
+        照合の条件を決める。
 
         入力：min_members, min_key_length, type_map（クラスの説明を参照）
         出力：なし
@@ -61,7 +66,8 @@ class TitleMatcher:
         self.norm = TitleNormalizer()
 
     def mal_keys(self, mal: pd.DataFrame) -> pd.DataFrame:
-        """MyAnimeList の作品ごとに、照合に使う名前（原題・英題・日本語題・別名・英題のシリーズ名）を縦に並べる。
+        """
+        MyAnimeList の作品ごとに、照合に使う名前（原題・英題・日本語題・別名・英題のシリーズ名）を縦に並べる。
 
         入力：mal — MalAnimeLoader の表（列 mal_id, title, english, japanese, synonyms, ...）
         出力：列 mal_id, key の表（短すぎる名前は除く。同じ組は1つにまとめる）
@@ -77,7 +83,8 @@ class TitleMatcher:
         return keys.drop_duplicates().reset_index(drop=True)
 
     def netflix_titles(self, top10: pd.DataFrame) -> pd.DataFrame:
-        """Netflix の作品（show_title）ごとに、Top10 に入った回数・国の数・シーズン名をまとめる。
+        """
+        Netflix の作品（show_title）ごとに、Top10 に入った回数・国の数・シーズン名をまとめる。
 
         入力：top10 — NetflixTop10Loader の表
         出力：列 show_title, category, slots, n_countries, first_week, season_titles（シーズン名のリスト）の表
@@ -89,7 +96,8 @@ class TitleMatcher:
         return out.merge(seasons, on="show_title")
 
     def _netflix_keys(self, titles: pd.DataFrame) -> pd.DataFrame:
-        """Netflix の作品ごとに、照合に使う名前を「一致の種類」つきで縦に並べる。
+        """
+        Netflix の作品ごとに、照合に使う名前を「一致の種類」つきで縦に並べる。
 
         入力：titles — netflix_titles() の表
         出力：列 show_title, match_on, matched_text, key の表
@@ -103,7 +111,8 @@ class TitleMatcher:
         return keys[keys["key"].str.len() >= self.min_key_length]
 
     def match(self, top10: pd.DataFrame, mal: pd.DataFrame) -> pd.DataFrame:
-        """Netflix の作品ごとに、一致する MyAnimeList の作品のうち最も確かなものを1つ選び、根拠を並べる。
+        """
+        Netflix の作品ごとに、一致する MyAnimeList の作品のうち最も確かなものを1つ選び、根拠を並べる。
 
         入力：top10 — NetflixTop10Loader の表、mal — MalAnimeLoader の表
         出力：一致した Netflix の作品1つにつき1行の表。列は
