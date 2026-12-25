@@ -9,3 +9,20 @@ netflix_labels:            # #1 Netflix Top10 の作品に「アニメか」の�
   review_strength: 強い    # 人が確かめる表（anime_review）に載せる一致の強さ（2026-12-25 決定：強いだけ）
   review_encodings: [utf-8-sig, cp932, mac_roman]   # 確認用の表を読むときに試す文字コード（Excel で保存すると変わるため）
   review_key: [mal_id, slots, n_countries, netflix_first_year, category]   # 作品名が文字化けしても行を戻せる、数字の列の組
+
+q1_anime_share:            # #2 Q1 どの国で、日本のアニメはよく見られているか（Netflix Top10）
+  category: TV             # 数える枠（映画の枠はアニメが 0.2% しかないので外す）
+  block_weeks: 13          # ブロック・ブートストラップの1まとまり（13週＝3か月）
+  n_boot: 2000             # ブートストラップの回数
+  ci: 0.95                 # 区間の幅
+  regression_exclude: [JP, RU]   # 回帰から外す国：日本（本国）、ロシア（2022年に撤退し35週しかない）
+  regions:                 # 地域の分け方（年別の割合を地域ごとに並べるため）。"NO"（ノルウェー）は引用符が要る（無いと YAML が false と読む）
+    東アジア: [JP, KR, TW, HK]
+    東南アジア: [VN, TH, ID, PH, MY, SG]
+    南アジア: [IN, PK, BD, LK, MV]
+    中東・北アフリカ: [SA, AE, EG, QA, KW, BH, OM, JO, LB, IL, MA, TR]
+    サブサハラ: [NG, KE, ZA, MU, RE]
+    欧州: [GB, DE, FR, ES, IT, NL, BE, AT, CH, IE, PT, SE, "NO", DK, FI, IS, PL, CZ, SK, HU, RO, BG, GR, HR, SI, RS, LT, LV, EE, LU, MT, CY, UA, RU]
+    北米: [US, CA]
+    中南米: [MX, BR, AR, CL, CO, PE, EC, BO, PY, UY, VE, GT, HN, SV, NI, CR, PA, DO, JM, TT, BS, GP, MQ]
+    オセアニア: [AU, NZ, NC]
