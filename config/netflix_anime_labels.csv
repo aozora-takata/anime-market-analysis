@@ -1,291 +1,774 @@
-show_title,is_anime,mal_id
-#Love,False,15687
-5 Centimeters Per Second,True,1689
-Ace of Diamond,True,18689
-Akira,True,47
-Alice in Borderland,False,24781
-Alya Sometimes Hides Her Feelings in Russian,True,54744
-Ameku M.D. Doctor Detective,True,58600
-Ameku M.D.: Doctor Detective,True,58600
-Aoashi,True,49052
-Appleseed Alpha,True,22677
-"As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World",True,55265
-Assassination Classroom,True,24833
-Attack on Titan,True,16498
-"BASTARD‼ -Heavy Metal, Dark Fantasy-",True,50953
-BEASTARS,True,39195
-BLUE GIANT,True,50183
-"BOFURI: I Don't Want to Get Hurt, so I'll Max Out My Defense.",True,38790
-Baki Hanma,True,42940
-"Banished from the Hero's Party, I Decided to Live a Quiet Life in the Countryside",True,44037
-Be-Bop-Highschool,False,9645
-Belle,True,44807
-Black Clover,True,34572
-Black Clover: Sword of the Wizard King,True,48585
-Black Summoner,True,51064
-Blue Box,True,57181
-Blue Lock,True,49596
-Bogus Skill <<Fruitmaster>> ~About that time I became able to eat unlimited numbers of Skill Fruits (that kill you) ~,True,59002
-Boruto: Naruto Next Generations,True,34566
-Boys Over Flowers,False,106
-Buddy Daddies,True,53411
-Campfire Cooking in Another World with My Absurd Skill,True,53446
-Captain Tsubasa,True,2116
-Chainsaw Man,True,44511
-Chiikawa,True,50250
-Child of Kamiari Month,True,41877
-Chillin' in Another World with Level 2 Super Cheat Powers,True,56923
-Classroom of the Elite,True,35507
-Cowboy Bebop,False,1
-Cyberpunk: Edgerunners,True,42310
-DAN DA DAN,True,57334
-DEATH NOTE,True,1535
-Delicious in Dungeon,True,52701
-Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train,True,40456
-Demon Slayer: Kimetsu no Yaiba,True,38000
-Detective Conan,True,235
-Detective Conan: The Million-Dollar Pentagram,True,56785
-Devil May Cry,False,1726
-Digimon Adventure 02: The Beginning,True,49523
-Doctor Slump,False,3312
-Doraemon,True,2471
-Dr.STONE,True,38691
-Dragon Ball DAIMA,True,56894
-Dragon Ball Super: Broly,True,36946
-Dragon Ball Super: Super Hero,True,48903
-Dragon Ball Z: Battle of Gods,True,14837
-Drifting Home,True,49938
-EDENS ZERO,True,42192
-"Even Given the Worthless “Appraiser” Class, I'm Actually the Strongest",True,59144
-Failure Frame: I Became the Strongest and Annihilated Everything with Low-Level Spells,True,57892
-Fairy Tail: 100 Years Quest,True,49785
-Farming Life in Another World,True,51462
-Fire Force,True,38671
-Fireworks,False,34498
-First Love,False,12957
-Fortune Favors Lady Nikuko,True,45620
-Frieren: Beyond Journey's End,True,52991
-From Bureaucrat to Villainess: Dad’s Been Reincarnated!,True,57719
-GOLGO13,True,4039
-GOOD NIGHT WORLD,True,56146
-Gachiakuta,True,59062
-Garouden: The Way of the Lone Wolf,True,58717
-Ghost in the Shell,False,43
-Ghost in the Shell: SAC_2045,True,38799
-Gintama: The Very Final,True,39486
-Godzilla,False,33783
-Gokusen,False,242
-Grave of the Fireflies,True,578
-Haikyu!!,True,20583
-Hajime no Ippo: The Fighting!,True,263
-Happiness,False,1570
-Headhunted to Another World: From Salaryman to Big Four!,True,59349
-Hell Teacher: Jigoku Sensei Nube,True,59342
-Hello World,True,38816
-Horimiya,True,42897
-How a Realist Hero Rebuilt the Kingdom,True,41710
-Hunter X Hunter (2011),True,11061
-"I Got a Cheat Skill in Another World and Became Unrivaled in the Real World, Too",True,52830
-"I May Be a Guild Receptionist, but I'll Solo Any Boss to Clock Out on Time",True,55997
-I Parry Everything,True,57058
-I Was Reincarnated as the 7th Prince so I Can Take My Time Perfecting My Magical Ability,True,53516
-I'm the Evil Lord of an Intergalactic Empire!,True,60154
-Ikebukuro West Gate Park,False,40359
-In This Corner of the World,True,15227
-Inazuma Eleven,True,5231
-Innocence,False,468
-InuYasha,True,249
-Jin-Roh: The Wolf Brigade,True,570
-JoJo's Bizarre Adventure,True,20899
-Jujutsu Kaisen,True,40748
-Junji Ito Maniac: Japanese Tales of the Macabre,True,52031
-KENGAN ASHURA,True,36903
-Kaiju No. 8,True,52588
-Kingsglaive: Final Fantasy XV,True,33082
-Kotaro Lives Alone,False,49909
-Kuroko's Basketball,True,11771
-Lazarus,True,56038
-Leave,False,39753
-Let This Grieving Soul Retire!,True,58172
-Lookism,False,53149
-Love Me,False,10213
-"Love Me, Love Me Not",False,39753
-Love me,False,10213
-Lycoris Recoil,True,50709
-MF Ghost,True,50695
-Mahjong Legend Akagi: The Genius Who Descended Into the Darkness,True,658
-Maquia: When the Promised Flower Blooms,True,35851
-Mary and The Witch's Flower,True,34541
-May I Ask for One Final Thing?,True,59846
-Mirai,True,36936
-Miss Kobayashi's Dragon Maid: A Lonely Dragon Wants to be Loved,True,59897
-Mission: Yozakura Family,True,53865
-Mobile Suit Gundam GQuuuuuuX,True,60449
-Mobile Suit Gundam Hathaway,True,37765
-Mobile Suit Gundam SEED FREEDOM,True,49073
-Monsters,False,56055
-Mushoku Tensei: Jobless Reincarnation,True,39535
-My Daughter Left the Nest and Returned an S-Rank Adventurer,True,53494
-My Deer Friend Nokotan,True,58426
-My Dress-Up Darling,True,48736
-My Happy Marriage,True,51552
-My Hero Academia,True,31964
-My Hero Academia: Heroes Rising,True,39565
-My Hero Academia: Vigilantes,True,60593
-My Hero Academia: World Heroes' Mission,True,44200
-My Hero Academia: You're Next,True,56196
-"My Instant Death Ability Is So Overpowered, No One in This Other World Stands a Chance Against Me!",True,53730
-My Love Story with Yamada-kun at Lv999,True,53126
-My New Boss is Goofy,True,55310
-My Oni Girl,True,58449
-My Status as an Assassin Obviously Exceeds the Hero’s,True,61026
-My Unique Skill Makes Me OP Even at Level 1,True,51764
-Naruto Shippuden,True,1735
-Ne Zha,False,40111
-New Saga,True,53397
-ONE PIECE,False,21
-OVERLORD:The Sacred Kingdom,True,48896
-Oblivion Battery,True,56165
-One Outs,True,5040
-One Piece,True,21
-One Piece Film: Gold,True,31490
-One Piece Film: Red,True,50410
-One Piece Film: Strong World,True,4155
-One Piece Stampede,True,38234
-One-Punch Man,True,30276
-Onimusha,True,53150
-Onmyoji,True,53151
-Orb: On the Movements of the Earth,True,52215
-PLUTO,True,35737
-Parallel World Pharmacy,True,49438
-Parasyte: The Maxim,True,22535
-Perfect Blue,True,437
-Pokémon Concierge,True,54633
-Pokémon Horizons: The Series,True,53876
-Pokémon Journeys: The Series,True,40351
-Pokémon the Movie: Secrets of the Jungle,True,40881
-Possibly the Greatest Alchemist of All Time,True,58822
-Pretty Guardian Sailor Moon Cosmos The Movie,True,51716
-Psycho-Pass: The Movie,True,21339
-RESIDENT EVIL: Infinite Darkness,True,42976
-Ranking of Kings,True,40834
-Ranma1/2,True,210
-Rascal Does Not Dream of Bunny Girl Senpai,True,37450
-Rascal Does Not Dream of a Dreaming Girl,True,38329
-Re: Monster,True,56690
-Re:Zero - Starting Life in Another World,True,31240
-Reborn,False,1604
-"Reborn as a Vending Machine, I Now Wander the Dungeon",True,52619
-Record of Ragnarok,True,44942
-Red Line,False,6675
-Reincarnated as a Sword,True,49891
-Rising Impact,True,57487
-Romantic Killer,True,52865
-Ron Kamonohashi's Forbidden Deductions,True,53879
-Ronja the Robber's Daughter,False,22359
-SAKAMOTO DAYS,True,58939
-SHAMAN KING,True,154
-SPY x FAMILY,True,50265
-STAND BY ME Doraemon,True,21469
-STAND BY ME Doraemon 2,True,40853
-Saint Seiya: The Lost Canvas,True,6171
-Sasaki and Peeps,True,52482
-Scissor Seven,False,38409
-Secrets of the Silent Witch,True,59459
-Sentenced To Be a Hero,True,56009
-Shangri-La Frontier,True,52347
-Sket Dance,True,9863
-Slam Dunk,True,170
-Solo Leveling,True,52299
-Spice and Wolf: Merchant Meets The Wise Wolf,True,51122
-Spirit Chronicles,True,44203
-Spirited Away,True,199
-Spy x Family Code: White,True,53888
-Summer Time Rendering,True,47194
-Summer Wars,True,5681
-Suzume,True,50594
-Sword Art Online the Movie -Progressive- Aria of a Starless Night,True,42916
-Sword Art Online the Movie -Progressive- Scherzo of Deep Night,True,50275
-Sword Art Online the Movie: Ordinal Scale,True,31765
-TSUKIMICHI -Moonlit Fantasy-,True,43523
-Takopi's Original Sin,True,60489
-Tasuketsu -Fate of the Majority-,True,57945
-Teasing Master Takagi-san,True,35860
-Tekken: Bloodline,True,51347
-Temple,False,54275
-Terminator Zero,True,59390
-That Time I Got Reincarnated as a Slime,True,37430
-That Time I Got Reincarnated as a Slime the Movie: Scarlet Bond,True,49877
-The Apothecary Diaries,True,54492
-The Aristocrat’s Otherworldly Adventure: Serving Gods Who Go Too Far,True,52608
-The Banished Former Hero Lives as He Pleases,True,55717
-The Beginning After the End,True,60146
-The Boy and the Beast,True,28805
-The Boy and the Heron,True,36699
-The Brilliant Healer's New Life in the Shadows,True,58359
-The Concierge,True,55115
-The Daily Life of a Middle-Aged Online Shopper in Another World,True,59561
-The Deer King,True,38015
-The Demon Sword Master of Excalibur Academy,True,50184
-The Do-Over Damsel Conquers the Dragon Emperor,True,55150
-The Elusive Samurai,True,54724
-The Eminence in Shadow,True,48316
-The First Slam Dunk,True,45649
-The Fragrant Flower Blooms With Dignity,True,59845
-The Garden of Words,True,16782
-The Girl Who Leapt Through Time,True,2236
-The Great Cleric,True,53263
-The Greatest Demon Lord Is Reborn as a Typical Nobody,True,48415
-The Grimm Variations,True,49210
-"The Healer Who Was Banished From His Party, Is, in Fact, the Strongest",True,57944
-The Last: Naruto the Movie,True,16870
-The Legend of Hei,False,40211
-The Light of a Firefly Forest,True,10408
-The Masterful Cat Is Depressed Again Today,True,51916
-The Misfit of Demon King Academy,True,40496
-"The Ossan Newbie Adventurer, Trained to Death by the Most Powerful Party, Became Invincible",True,54913
-The Promised Neverland,True,37779
-The Quintessential Quintuplets Movie,True,48548
-The Reincarnation Of The Strongest Exorcist In Another World,True,50932
-The Rising of the Shield Hero,True,35790
-The Seven Deadly Sins,True,23755
-The Seven Deadly Sins: Four Knights of the Apocalypse,True,51794
-The Strongest Magician in the Demon Lord's Army Was a Human,True,57876
-The Strongest Sage with the Weakest Crest,True,47161
-The Summer Hikaru Died,True,58913
-The Too-Perfect Saint: Tossed Aside by My Fiancé and Sold to Another Kingdom,True,60157
-The Unaware Atelier Meister,True,60140
-The Unwanted Undead Adventurer,True,51648
-The Way of the Househusband,True,43692
-The Wrong Way to Use Healing Magic,True,49613
-Thermae Romae Novae,True,43693
-Tomo-chan Is a Girl!,True,52305
-Tougen Anki,True,58811
-Trillion Game,False,56662
-True Beauty,False,57192
-Twilight,False,34972
-"Uglymug, Epicfighter",True,60316
-Undead Unluck,True,52741
-Under Ninja,True,49766
-Ushio & Tora,True,842
-VINLAND SAGA,True,37521
-Violet Evergarden the Movie,True,37987
-Viral Hit,True,58080
-WITCH WATCH,True,59597
-Weathering with You,True,38826
-White Snake,False,38740
-Why Does Nobody Remember Me in This World?,True,56062
-Wind Breaker,True,54900
-Wistoria: Wand and Sword,True,58059
-Witch Hat Atelier,True,51553
-Wolf Children,True,12355
-Ya Boy Kongming!,True,50380
-Yakitate!! Japan,True,28
-Yakuza Fiancé: Raise wa Tanin ga Ii,True,56964
-Your Name,True,32281
-Yu Yu Hakusho,False,392
-Yu Yu Hakusho: Ghost Files,True,392
-dororo,True,37520
-maboroshi,True,49303
-Ōoku: The Inner Chambers,True,54850
-【OSHI NO KO】,True,52034
+show_title,is_anime,mal_id,strength
+#Love,False,15687,強い
+100 Meters,True,58919,弱い
+5 Centimeters Per Second,True,1689,強い
+A Gatherer's Adventure in Isekai,True,61174,弱い
+A Wild Last Boss Appeared!,True,59644,弱い
+Abnormal: Buas,False,57962,弱い
+Ace of Diamond,True,18689,強い
+Aftermath,False,33326,弱い
+Akira,True,47,強い
+Alba,False,43201,弱い
+Alice,False,3463,弱い
+Alice in Borderland,False,24781,強い
+Alive,False,3671,弱い
+Alone,False,55588,弱い
+Alter Ego,False,61574,弱い
+Alya Sometimes Hides Her Feelings in Russian,True,54744,強い
+Ameku M.D. Doctor Detective,True,58600,強い
+Ameku M.D.: Doctor Detective,True,58600,強い
+Anemone: A Fairy Tale for No Kids,False,35135,弱い
+Animals,False,32932,弱い
+Annie,False,38191,弱い
+Annihilation,False,7939,弱い
+Anpanman: Baikinman and Lulun in the Picture Book,True,18591,弱い
+Anpanman: Buruburu’s Treasure Hunting,True,18591,弱い
+Anpanman: Chapon's Hero!,True,18591,弱い
+Anpanman: Nyani from the Country of Dreamcat,True,18591,弱い
+Anthracite,False,55434,弱い
+Antihero,False,55667,弱い
+Aoashi,True,49052,強い
+Appleseed Alpha,True,22677,強い
+"As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World",True,55265,強い
+Assassination Classroom,True,24833,強い
+Assassination Classroom: Graduation,False,24833,弱い
+Asura,False,8475,弱い
+Asura: The City of Madness,False,8475,弱い
+Attack on Titan,True,16498,強い
+Awake,False,11087,弱い
+BAKI-DOU: The Invincible Samurai,True,58573,弱い
+"BASTARD‼ -Heavy Metal, Dark Fantasy-",True,50953,強い
+BEASTARS,True,39195,強い
+BLUE GIANT,True,50183,強い
+"BOFURI: I Don't Want to Get Hurt, so I'll Max Out My Defense.",True,38790,強い
+Babylon,False,37525,弱い
+Bad Boys,True,6096,弱い
+Bad Boys: Ride or Die,False,6096,弱い
+Baki Hanma,True,42940,強い
+Baki Hanma VS Kengan Ashura,True,58510,弱い
+"Banished from the Hero's Party, I Decided to Live a Quiet Life in the Countryside",True,44037,強い
+Be-Bop-Highschool,False,9645,強い
+Beauty and the Beast,False,57217,弱い
+Bebefinn,False,59962,弱い
+Believe: Bridge to the Future,False,8921,弱い
+Believe: The Ultimate Battle,False,8921,弱い
+Belle,True,44807,強い
+Beyblade Burst Surge,True,41439,弱い
+Black & White,False,2154,弱い
+Black Box,False,50452,弱い
+Black Clover,True,34572,強い
+Black Clover: Sword of the Wizard King,True,48585,強い
+Black Jack,False,1520,弱い
+Black Summoner,True,51064,強い
+Blade,False,6920,弱い
+Blade of the Immortal,False,39806,弱い
+Blade: Trinity,False,6920,弱い
+Blood,False,150,弱い
+Blossom,False,13253,弱い
+Blue Box,True,57181,強い
+Blue Lock,True,49596,強い
+Bogus Skill <<Fruitmaster>> ~About that time I became able to eat unlimited numbers of Skill Fruits (that kill you) ~,True,59002,強い
+Bohemian Rhapsody,False,8939,弱い
+Boonie Bears: A Mystical Winter,False,32807,弱い
+Boonie Bears: The Big Shrink,False,40439,弱い
+Boruto: Naruto Next Generations,True,34566,強い
+Boss,False,39027,弱い
+Boys Over Flowers,False,106,強い
+Bread Barbershop : Celeb in Bakery Town,False,48228,弱い
+Bread Barbershop: The Bakerytown Baddies,False,48228,弱い
+Breathless,False,36117,弱い
+Bubble,True,50549,弱い
+Buddy Daddies,True,53411,強い
+Campfire Cooking in Another World with My Absurd Skill,True,53446,強い
+Can You Keep a Secret?,False,59361,弱い
+Captain Tsubasa,True,2116,強い
+Captivated,False,60130,弱い
+Cells At Work!,False,37141,弱い
+Chainsaw Man,True,44511,強い
+Chihayafuru: Full Circle,False,10800,弱い
+Chiikawa,True,50250,強い
+Child of Kamiari Month,True,41877,強い
+Chillin' in Another World with Level 2 Super Cheat Powers,True,56923,強い
+Christmas Carol,False,35104,弱い
+City Hunter,False,1470,弱い
+City Hunter The Movie: Angel Dust,True,51585,弱い
+Classroom of the Elite,True,35507,強い
+Cloud,False,43688,弱い
+Clover,False,1890,弱い
+Connected,False,3506,弱い
+Contact,False,25985,弱い
+Conviction: Murder at the Station,False,36753,弱い
+Conviction: Murder in Suburbia,False,36753,弱い
+Copycat,False,45298,弱い
+Countdown,False,4608,弱い
+Countdown: Canelo vs. Crawford,False,4608,弱い
+Countdown: Paul vs. Tyson,False,4608,弱い
+Cowboy Bebop,False,1,強い
+Crayon Shinchan: Very Tasty! B-class Gourmet Survival!!,True,966,弱い
+Cream,False,61769,弱い
+Crows: Episode Zero,False,6293,弱い
+Crows: Episode Zero II,False,6293,弱い
+Cyberpunk: Edgerunners,True,42310,強い
+DAN DA DAN,True,57334,強い
+DEATH NOTE,True,1535,強い
+Daemons of the Shadow Realm,True,62001,弱い
+Daylight,False,55159,弱い
+Death Note,False,1535,弱い
+Death Note: Light Up the New World,False,1535,弱い
+Deeper,False,38888,弱い
+Delicious in Dungeon,True,52701,強い
+Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train,True,40456,強い
+Demon Slayer: Kimetsu no Yaiba,True,38000,強い
+Demon Slayer: Kimetsu no Yaiba Infinity Castle I,True,38000,弱い
+Departure,False,5640,弱い
+Destiny,False,55822,弱い
+Detective Conan,True,235,強い
+Detective Conan : Full Score of Fear,True,235,弱い
+Detective Conan : The Private Eyes' Requiem,True,235,弱い
+Detective Conan: Compilation Film “Detective Conan vs. Kid the Phantom Thief”,True,235,弱い
+Detective Conan: The Million-Dollar Pentagram,True,56785,強い
+Detective Conan: The Story of Ai Haibara: Black Iron Mystery Train,True,235,弱い
+Devil May Cry,False,1726,強い
+Digimon Adventure 02: The Beginning,True,49523,強い
+Distorted,False,41709,弱い
+Doctor Slump,False,3312,強い
+Dog Days,False,10155,弱い
+Doll House,False,5613,弱い
+Doraemon,True,2471,強い
+Doraemon The Movie: Nobita's Sky Utopia,True,2392,弱い
+Doraemon the Movie: Nobita's Great Adventure in the Antarctic Kachi Kochi,True,2392,弱い
+Doraemon the Movie: Nobita's New Dinosaur,True,2392,弱い
+Doraemon the Movie: Nobita’s Art World Tales,True,2392,弱い
+Doraemon: Nobita's Little Star Wars 2021,True,2471,弱い
+Doraemon: Nobita’s Earth Symphony,True,2471,弱い
+Dorothy,False,55423,弱い
+Dr.STONE,True,38691,強い
+Dracula: A Love Tale,False,3801,弱い
+Dragon,False,60394,弱い
+Dragon Ball DAIMA,True,56894,強い
+Dragon Ball Super: Beerus,True,30694,弱い
+Dragon Ball Super: Broly,True,36946,強い
+Dragon Ball Super: Super Hero,True,48903,強い
+Dragon Ball Z: Battle of Gods,True,14837,強い
+Dragonheart: Battle for the Heartfire,False,61077,弱い
+Dream,False,41135,弱い
+Dream Animals the Movie,True,61198,弱い
+Dreamland,False,51051,弱い
+Drifting Home,True,49938,強い
+Drop,False,1989,弱い
+EDENS ZERO,True,42192,強い
+Earwig and the Witch,True,42143,弱い
+Eden,False,19137,弱い
+Elysium,False,2941,弱い
+Emma.,False,345,弱い
+Erased,False,31043,弱い
+Eraser,False,34861,弱い
+Eraser: Reborn,False,34861,弱い
+"Even Given the Worthless “Appraiser” Class, I'm Actually the Strongest",True,59144,強い
+Evolution,False,56682,弱い
+FENGSHUI,False,13831,弱い
+FOREVER,False,29357,弱い
+Face to Face,False,41796,弱い
+Failure Frame: I Became the Strongest and Annihilated Everything with Low-Level Spells,True,57892,強い
+Fairy Tail: 100 Years Quest,True,49785,強い
+Fake,False,365,弱い
+Fantomas,False,3900,弱い
+Farming Life in Another World,True,51462,強い
+Fate: The Winx Saga,False,49684,弱い
+Feng Shui,False,13831,弱い
+Fight Club,False,55705,弱い
+Fire Force,True,38671,強い
+Fireball,False,4362,弱い
+Firestorm,False,2382,弱い
+Fireworks,False,34498,強い
+First Kill,False,47236,弱い
+First Love,False,12957,強い
+Flipper,False,56952,弱い
+Flow,False,57142,弱い
+Follow Me,False,21041,弱い
+Forever,False,29357,弱い
+Formula 1: Drive to Survive,False,20115,弱い
+Forsaken,False,11795,弱い
+Fortune Favors Lady Nikuko,True,45620,強い
+Friend,False,10132,弱い
+Friends,False,10115,弱い
+Frieren: Beyond Journey's End,True,52991,強い
+From Bureaucrat to Villainess: Dad’s Been Reincarnated!,True,57719,強い
+FullMetal Alchemist,False,5114,弱い
+GAMERA  -Rebirth-,True,53627,弱い
+GOLGO13,True,4039,強い
+GOOD NIGHT WORLD,True,56146,強い
+Gachiakuta,True,59062,強い
+Gantz,False,384,弱い
+Garouden: The Way of the Lone Wolf,True,58717,強い
+Gate,False,28907,弱い
+Ghost,False,50030,弱い
+Ghost Cat Anzu,True,54603,弱い
+Ghost in the Shell,False,43,強い
+Ghost in the Shell: SAC_2045,True,38799,強い
+Ghost in the Shell: SAC_2045 Sustainable War,True,49402,弱い
+Gintama: The Very Final,True,39486,強い
+Godzilla,False,33783,強い
+Godzilla: King of the Monsters,False,33783,弱い
+Godzilla: Resurgence,False,33783,弱い
+Gokusen,False,242,強い
+Golden Kamuy,False,36028,弱い
+Good Morning,False,8626,弱い
+Goodbye,False,42774,弱い
+Grave of the Fireflies,True,578,強い
+Greed,False,5934,弱い
+Gudetama: An Eggcellent Adventure,True,23539,弱い
+Gundam: Requiem for Vengeance,True,95,弱い
+HANA-KIMI,False,58861,弱い
+Haikyu!!,True,20583,強い
+Haikyu!!: The Dumpster Battle,True,20583,弱い
+Hajime no Ippo: The Fighting!,True,263,強い
+Halo,False,56748,弱い
+Happiness,False,1570,強い
+Happy Birthday,False,40562,弱い
+Have a nice day!,False,37177,弱い
+Headhunted to Another World: From Salaryman to Big Four!,True,59349,強い
+Heartsping: Teenieping of Love,False,59874,弱い
+Heaven,False,36081,弱い
+Heaven and Hell: Soul Exchange,False,56051,弱い
+Heidi,False,2225,弱い
+Hell Mode: The Hardcore Gamer Dominates in Another World With Garbage Balancing,True,60460,弱い
+Hell Teacher: Jigoku Sensei Nube,True,59342,強い
+Hell's Paradise: Jigokuraku,True,46569,弱い
+Hello Carbot the Movie: The Secret of Omphalos Island,False,56310,弱い
+Hello World,True,38816,強い
+Here,False,310,弱い
+Here and There,False,22419,弱い
+Hero,False,55854,弱い
+Hero Without a Class: Who Even Needs Skills?!,True,56854,弱い
+Heroes,False,49975,弱い
+High School Girls,False,863,弱い
+Hokusai,False,41250,弱い
+Holi-Day,False,31511,弱い
+Home,False,48577,弱い
+Home Alone,False,8567,弱い
+Home Run,False,57309,弱い
+Honey Lemon Soda,False,58271,弱い
+Hope,False,39957,弱い
+Horimiya,True,42897,強い
+Horizon: An American Saga: Chapter 1,False,39089,弱い
+How a Realist Hero Rebuilt the Kingdom,True,41710,強い
+Hunger,False,36070,弱い
+Hunter X Hunter (2011),True,11061,強い
+"I Got a Cheat Skill in Another World and Became Unrivaled in the Real World, Too",True,52830,強い
+"I May Be a Guild Receptionist, but I'll Solo Any Boss to Clock Out on Time",True,55997,強い
+I Parry Everything,True,57058,強い
+I Was Reincarnated as the 7th Prince so I Can Take My Time Perfecting My Magical Ability,True,53516,強い
+I'm the Evil Lord of an Intergalactic Empire!,True,60154,強い
+Ibiza,False,59025,弱い
+Identity,False,36116,弱い
+Ikebukuro West Gate Park,False,40359,強い
+Illusion,False,51493,弱い
+In This Corner of the World,True,15227,強い
+In the Clear Moonlit Dusk,True,61663,弱い
+Inazuma Eleven,True,5231,強い
+Innocence,False,468,強い
+Inside,False,51767,弱い
+Inside: USA,False,51767,弱い
+Insomnia,False,59030,弱い
+Intrusion,False,55298,弱い
+InuYasha,True,249,強い
+Iron Man,False,6875,弱い
+Island,False,33012,弱い
+It’s Okay!,False,56854,弱い
+JAPAN SINKS: People of Hope,False,40515,弱い
+JUMP!!: The Heroes Behind the GOLD,False,11033,弱い
+Jade,False,48973,弱い
+Jade Dynasty,False,49759,弱い
+Jailbreak: Love on the Run,False,41242,弱い
+Jin-Roh: The Wolf Brigade,True,570,強い
+JoJo's Bizarre Adventure,True,20899,強い
+Joker,False,24909,弱い
+Joker: Folie à Deux,False,24909,弱い
+Judge!,False,1340,弱い
+Jujutsu Kaisen,True,40748,強い
+Jujutsu Kaisen 0: The Movie,True,48561,弱い
+Jujutsu Kaisen: Hidden Inventory / Premature Death – the Movie,True,40748,弱い
+Jumper,False,53832,弱い
+Junji Ito Maniac: Japanese Tales of the Macabre,True,52031,強い
+Justice,False,50007,弱い
+KENGAN ASHURA,True,36903,強い
+Kaguya-sama: Love Is War,False,37999,弱い
+Kaiji: Final Game,False,3002,弱い
+Kaiju No. 8,True,52588,強い
+Kaleidoscope,False,50957,弱い
+Karma,False,29661,弱い
+Kiba: The Fangs of Fiction,False,845,弱い
+King Arthur: Legend of the Sword,False,4199,弱い
+Kingdom,False,12031,弱い
+Kingdom: Ashin of the North,False,12031,弱い
+Kingdom: Return of The Great General,False,12031,弱い
+Kingsglaive: Final Fantasy XV,True,33082,強い
+"Kiss Him, Not Me",False,32899,弱い
+"Kiss, Kiss!",False,54428,弱い
+Knights of the Zodiac,False,1254,弱い
+Kotaro Lives Alone,False,49909,強い
+Kuroko's Basketball,True,11771,強い
+Kuroko's Basketball: Last Game,True,11771,弱い
+L.O.R.D.: Legend of Ravaging Dynasties,False,39116,弱い
+Land,False,38970,弱い
+Larva in Mars,False,58379,弱い
+Lassie Come Home,False,3425,弱い
+Lazarus,True,56038,強い
+Leave,False,39753,強い
+Legend Of Deification,False,42106,弱い
+Let This Grieving Soul Retire!,True,58172,強い
+Let's Go Karaoke!,False,60131,弱い
+Levitating,False,49825,弱い
+Liar Liar,False,48633,弱い
+Liar × Liar,False,48633,弱い
+Life,False,23121,弱い
+Little Women,False,4132,弱い
+Live,False,3671,弱い
+Lockdown,False,50125,弱い
+Lookism,False,53149,強い
+Lost,False,38887,弱い
+Lost in Starlight,False,61595,弱い
+Love Between Fairy and Devil,False,51280,弱い
+Love Forever,False,5553,弱い
+Love Letter,False,54583,弱い
+Love Me,False,10213,強い
+"Love Me, Love Me Not",False,39753,強い
+Love me,False,10213,強い
+Lucky,False,58912,弱い
+Lycoris Recoil,True,50709,強い
+MF Ghost,True,50695,強い
+Mahjong Legend Akagi: The Genius Who Descended Into the Darkness,True,658,強い
+Mama,False,1499,弱い
+Mama: Pesan Dari Neraka,False,1499,弱い
+Maquia: When the Promised Flower Blooms,True,35851,強い
+Mary and The Witch's Flower,True,34541,強い
+May I Ask for One Final Thing?,True,59846,強い
+Memory,False,1984,弱い
+Meru,False,41034,弱い
+Metamorphosis,False,36080,弱い
+Midnight Sun,False,52205,弱い
+Mine,False,42439,弱い
+Miracle: Letters to the President,False,39700,弱い
+Mirai,True,36936,強い
+Miss Kobayashi's Dragon Maid: A Lonely Dragon Wants to be Loved,True,59897,強い
+Missing,False,53336,弱い
+Missing You,False,39704,弱い
+Missing: Dead or Alive?,False,53336,弱い
+Missing: The Lucie Blackman Case,False,53336,弱い
+Missing: The Other Side,False,53336,弱い
+Mission: Cross,False,53865,弱い
+Mission: Impossible,False,53865,弱い
+Mission: Impossible - Dead Reckoning,False,53865,弱い
+Mission: Impossible - Fallout,False,53865,弱い
+Mission: Impossible - Ghost Protocol,False,53865,弱い
+Mission: Impossible - Rogue Nation,False,53865,弱い
+Mission: Impossible - The Final Reckoning,False,53865,弱い
+Mission: Impossible III,False,53865,弱い
+Mission: Possible,False,53865,弱い
+Mission: Yozakura Family,True,53865,強い
+Mobile Suit Gundam GQuuuuuuX,True,60449,強い
+Mobile Suit Gundam Hathaway,True,37765,強い
+Mobile Suit Gundam Hathaway: The Sorcery of Nymph Circe,True,38716,弱い
+Mobile Suit Gundam SEED FREEDOM,True,49073,強い
+Momo,False,45886,弱い
+Mononoke The Movie: Chapter II - The Ashes of Rage,True,52107,弱い
+Mononoke The Movie: Chapter Ⅲ - The Curse of the Serpent,True,52107,弱い
+Mononoke The Movie: The Phantom in the Rain,True,52107,弱い
+Monster,False,19,弱い
+Monster: The Ed Gein Story,False,19,弱い
+Monster: The Lizzie Borden Story,False,19,弱い
+Monsters,False,56055,強い
+Montage,False,55414,弱い
+Motherland,False,56375,弱い
+Mushoku Tensei: Jobless Reincarnation,True,39535,強い
+My Daughter Left the Nest and Returned an S-Rank Adventurer,True,53494,強い
+My Deer Friend Nokotan,True,58426,強い
+My Dress-Up Darling,True,48736,強い
+My Family,False,3006,弱い
+My Happy Marriage,True,51552,強い
+My Hero Academia,True,31964,強い
+My Hero Academia: Heroes Rising,True,39565,強い
+My Hero Academia: Vigilantes,True,60593,強い
+My Hero Academia: World Heroes' Mission,True,44200,強い
+My Hero Academia: You're Next,True,56196,強い
+"My Instant Death Ability Is So Overpowered, No One in This Other World Stands a Chance Against Me!",True,53730,強い
+My Love Story with Yamada-kun at Lv999,True,53126,強い
+My Love Story!!,False,28297,弱い
+My Melody & Kuromi,True,60726,弱い
+My New Boss is Goofy,True,55310,強い
+My Oni Girl,True,58449,強い
+My Status as an Assassin Obviously Exceeds the Hero’s,True,61026,強い
+My Unique Skill Makes Me OP Even at Level 1,True,51764,強い
+Naruto Shippuden,True,1735,強い
+Ne Zha,False,40111,強い
+Ne Zha 2,False,60544,弱い
+Nemesis,False,61302,弱い
+Never Give Up,False,61075,弱い
+New Gods: Nezha Reborn,False,44061,弱い
+New Gods: Yang Jian,False,51334,弱い
+New Saga,True,53397,強い
+New World,False,6533,弱い
+Nisekoi: False Love,False,18897,弱い
+"Noble Reincarnation: Born Blessed, So I'll Obtain Ultimate Power",True,60692,弱い
+Nobody,False,61617,弱い
+Nocturnal,False,58215,弱い
+Noise,False,38867,弱い
+Nosferatu,False,36115,弱い
+Now or Never!,False,38485,弱い
+Number 24,False,39583,弱い
+Number One,False,52270,弱い
+ONE PIECE,False,21,強い
+OVERLORD:The Sacred Kingdom,True,48896,強い
+Oblivion Battery,True,56165,強い
+Oh My God,False,55807,弱い
+Omniscient Reader: The Prophecy,False,59230,弱い
+Once Again,False,56014,弱い
+One Day,False,51915,弱い
+One Outs,True,5040,強い
+One Piece,True,21,強い
+One Piece Film: Gold,True,31490,強い
+One Piece Film: Red,True,50410,強い
+One Piece Film: Strong World,True,4155,強い
+One Piece Stampede,True,38234,強い
+One Piece: 3D2Y - Overcome Ace's Death! Luffy's Vow to His Friends,True,21,弱い
+One-Punch Man,True,30276,強い
+Onimusha,True,53150,強い
+Only You,False,61021,弱い
+Onmyoji,True,53151,強い
+Orb: On the Movements of the Earth,True,52215,強い
+Overdrive,False,2112,弱い
+Overlord,False,29803,弱い
+PLUTO,True,35737,強い
+PULSE,False,53973,弱い
+Painkiller,False,60634,弱い
+Pandemic,False,51663,弱い
+Pandora,False,57484,弱い
+Paradise,False,29727,弱い
+Parallel World Pharmacy,True,49438,強い
+Parasite,False,22535,弱い
+Parasyte: Part 1,False,22535,弱い
+Parasyte: Part 2,False,22535,弱い
+Parasyte: The Grey,False,22535,弱い
+Parasyte: The Maxim,True,22535,強い
+Peleliu: Guernica of Paradise,True,48701,弱い
+Perfect Blue,True,437,強い
+Persona: Sulli,False,3366,弱い
+Phantom,False,5682,弱い
+Phoenix,False,1371,弱い
+Picnic,False,55950,弱い
+Pink,False,11659,弱い
+Pinkfong Sing-Along Movie 2: Wonderstar Concert,False,54290,弱い
+Plankton: The Movie,False,57188,弱い
+Players,False,61519,弱い
+Pokémon Concierge,True,54633,強い
+Pokémon Horizons: The Series,True,53876,強い
+Pokémon Journeys: The Series,True,40351,強い
+Pokémon the Movie: Secrets of the Jungle,True,40881,強い
+Pokémon: The Arceus Chronicles,True,50673,弱い
+Pokémon: To Be a Pokémon Master: Ultimate Journeys: The Series,True,527,弱い
+Pororo and Friends: Virus Busters,False,59021,弱い
+"Pororo, Dragon Castle Adventure",False,59015,弱い
+"Pororo, The Racing Adventure",False,27463,弱い
+Pororo: Underwater Adventure,False,59031,弱い
+Possibly the Greatest Alchemist of All Time,True,58822,強い
+Poupelle of Chimney Town,True,35609,弱い
+Pretty Guardian Sailor Moon Cosmos The Movie,True,51716,強い
+Project: Anchor SPM,False,3818,弱い
+Project: High Council,False,3818,弱い
+Prometheus,False,54515,弱い
+Psycho-Pass: Providence,True,13601,弱い
+Psycho-Pass: Sinners of the System,True,13601,弱い
+Psycho-Pass: The Movie,True,21339,強い
+Pui Pui Molcar the Movie: MOLMAX,True,57910,弱い
+Pulse,False,53973,弱い
+Pure Love,False,5573,弱い
+Push,False,3474,弱い
+Puss in Boots,False,2279,弱い
+Puss in Boots: The Last Wish,False,2279,弱い
+RESIDENT EVIL: Infinite Darkness,True,42976,強い
+Rainbow,False,6114,弱い
+Ranking of Kings,True,40834,強い
+Ranma1/2,True,210,強い
+Rascal Does Not Dream of Bunny Girl Senpai,True,37450,強い
+Rascal Does Not Dream of a Dreaming Girl,True,38329,強い
+Rat Race,False,59248,弱い
+Re/Member,False,35480,弱い
+Re/Member: The Last Night,False,35480,弱い
+Re: Monster,True,56690,強い
+Re:Zero - Starting Life in Another World,True,31240,強い
+Rebirth,False,40129,弱い
+Reboot,False,23043,弱い
+Reborn,False,1604,強い
+"Reborn as a Vending Machine, I Now Wander the Dungeon",True,52619,強い
+Record of Ragnarok,True,44942,強い
+Red Balloon,False,55163,弱い
+Red Line,False,6675,強い
+Reincarnated as a Sword,True,49891,強い
+Remember,False,35480,弱い
+Reset,False,36390,弱い
+Resident Evil,False,3446,弱い
+Resident Evil: Afterlife,False,3446,弱い
+Resident Evil: Apocalypse,False,3446,弱い
+Resident Evil: Extinction,False,3446,弱い
+Resident Evil: Retribution,False,3446,弱い
+Resident Evil: The Final Chapter,False,3446,弱い
+Resident Evil: Welcome to Raccoon City,False,3446,弱い
+Reunion,False,10590,弱い
+Rising Impact,True,57487,強い
+RoboCop,False,40363,弱い
+Romantic Killer,True,52865,強い
+Ron Kamonohashi's Forbidden Deductions,True,53879,強い
+Ronja the Robber's Daughter,False,22359,強い
+Roommates,False,59182,弱い
+Rurouni Kenshin: Kyoto Inferno,False,45,弱い
+Rurouni Kenshin: Origins,False,45,弱い
+Rurouni Kenshin: The Beginning,False,45,弱い
+Rurouni Kenshin: The Final,False,45,弱い
+Rurouni Kenshin: The Legend Ends,False,45,弱い
+SAKAMOTO DAYS,True,58939,強い
+SHAMAN KING,True,154,強い
+SPRIGGAN,True,420,弱い
+SPY x FAMILY,True,50265,強い
+STAND BY ME Doraemon,True,21469,強い
+STAND BY ME Doraemon 2,True,40853,強い
+Sacrifice,False,57957,弱い
+Saint Seiya: The Lost Canvas,True,6171,強い
+Sakura,False,15455,弱い
+Sanctuary,False,2698,弱い
+Sanctuary: A Witch's Tale,False,2698,弱い
+Sasaki and Peeps,True,52482,強い
+Save Me,False,59380,弱い
+Scissor Seven,False,38409,強い
+Scoop,False,36175,弱い
+Secret: A Hidden Score,False,29778,弱い
+Secrets of the Silent Witch,True,59459,強い
+Sentenced To Be a Hero,True,56009,強い
+Serendipity,False,61506,弱い
+Shadow,False,2138,弱い
+Shangri-La Frontier,True,52347,強い
+Shelter,False,34240,弱い
+Shinbi’s Haunted House: One More Summon,False,56291,弱い
+Showtime,False,49637,弱い
+Silver Spoon,False,16918,弱い
+Sister,False,39174,弱い
+Sket Dance,True,9863,強い
+Slam Dunk,True,170,強い
+Slave,False,59367,弱い
+Smile,False,2953,弱い
+Smoking Behind the Supermarket With You,True,62076,弱い
+Snow White: A Tale of Terror,False,44936,弱い
+Solo Leveling,True,52299,強い
+Sonic the Hedgehog,False,2263,弱い
+Southpaw,False,40312,弱い
+Sparkle,False,43352,弱い
+Spectre,False,9343,弱い
+Spice and Wolf: Merchant Meets The Wise Wolf,True,51122,強い
+Spiral: From the Book of Saw,False,341,弱い
+Spirit Chronicles,True,44203,強い
+Spirited Away,True,199,強い
+Spotlight,False,3902,弱い
+Spy x Family Code: White,True,53888,強い
+Spycies,False,45111,弱い
+Stardust,False,18703,弱い
+Starship Troopers: Invasion,True,14629,弱い
+Start-Up,False,58223,弱い
+StartUp,False,58223,弱い
+Street Fighter,False,30042,弱い
+Summer Time Rendering,True,47194,強い
+Summer Vacation,False,17371,弱い
+Summer Wars,True,5681,強い
+Summertime,False,54107,弱い
+Sunflower,False,53620,弱い
+Sunny: Our Hearts Beat Together,False,58313,弱い
+Sunset,False,38641,弱い
+Supergirl,False,50337,弱い
+Superstar,False,40969,弱い
+Survivor,False,32852,弱い
+Suzume,True,50594,強い
+Swallow,False,50513,弱い
+Switch,False,3574,弱い
+Sword Art Online the Movie -Progressive- Aria of a Starless Night,True,42916,強い
+Sword Art Online the Movie -Progressive- Scherzo of Deep Night,True,50275,強い
+Sword Art Online the Movie: Ordinal Scale,True,31765,強い
+THE FABLE,False,55911,弱い
+THE FABLE: The Killer Who Doesn't Kill,False,55911,弱い
+TSUKIMICHI -Moonlit Fantasy-,True,43523,強い
+Takopi's Original Sin,True,60489,強い
+Tamon’s B-Side,True,59047,弱い
+Tasuketsu -Fate of the Majority-,True,57945,強い
+Teasing Master Takagi-san,True,35860,強い
+Tekken: Bloodline,True,51347,強い
+Temple,False,54275,強い
+Temptation,False,2982,弱い
+Terminator Zero,True,59390,強い
+That Time I Got Reincarnated as a Slime,True,37430,強い
+That Time I Got Reincarnated as a Slime the Movie: Scarlet Bond,True,49877,強い
+The Apothecary Diaries,True,54492,強い
+The Aristocrat’s Otherworldly Adventure: Serving Gods Who Go Too Far,True,52608,強い
+The Banished Former Hero Lives as He Pleases,True,55717,強い
+The Beginning After the End,True,60146,強い
+The Birth of Kitaro: The Mystery of GeGeGe,True,48426,弱い
+The Boy and the Beast,True,28805,強い
+The Boy and the Heron,True,36699,強い
+The Brilliant Healer's New Life in the Shadows,True,58359,強い
+The Call of the Wild,False,4074,弱い
+The Closet,False,39703,弱い
+The Concierge,True,55115,強い
+The Crooked Man,False,56550,弱い
+The Daily Life of a Middle-Aged Online Shopper in Another World,True,59561,強い
+The Deer King,True,38015,強い
+The Demon Sword Master of Excalibur Academy,True,50184,強い
+The Do-Over Damsel Conquers the Dragon Emperor,True,55150,強い
+The Door into Summer,False,2621,弱い
+The Elusive Samurai,True,54724,強い
+The Eminence in Shadow,True,48316,強い
+The Exiled Heavy Knight Knows How To Game the System,True,59741,弱い
+The First Slam Dunk,True,45649,強い
+The Fog,False,62029,弱い
+The Four Seasons,False,13563,弱い
+The Fragrant Flower Blooms With Dignity,True,59845,強い
+The Garden of Words,True,16782,強い
+The Gift,False,36099,弱い
+The Girl Who Leapt Through Time,True,2236,強い
+The Goldfish,False,60780,弱い
+The Great Cleric,True,53263,強い
+The Greatest Demon Lord Is Reborn as a Typical Nobody,True,48415,強い
+The Grimm Variations,True,49210,強い
+The Guardian,False,36661,弱い
+"The Healer Who Was Banished From His Party, Is, in Fact, the Strongest",True,57944,強い
+The House,False,17233,弱い
+The Journey,False,48612,弱い
+The Last: Naruto the Movie,True,16870,強い
+The Legend of Hei,False,40211,強い
+The Legend of Zorro,False,3010,弱い
+The Light of a Firefly Forest,True,10408,強い
+The Long Ballad,False,60567,弱い
+The Masterful Cat Is Depressed Again Today,True,51916,強い
+The Misfit of Demon King Academy,True,40496,強い
+The Monkey King,False,6855,弱い
+The Neighbor,False,20233,弱い
+The Night Beyond the Tricornered Window,False,44387,弱い
+The Nightingale,False,34458,弱い
+"The Ossan Newbie Adventurer, Trained to Death by the Most Powerful Party, Became Invincible",True,54913,強い
+The Pianist,False,3564,弱い
+The Precious memory of Gogo Brothers,False,48337,弱い
+The Promise,False,41499,弱い
+The Promised Neverland,True,37779,強い
+The Quintessential Quintuplets Movie,True,48548,強い
+The Ramparts of Ice,True,60852,弱い
+The Reincarnation Of The Strongest Exorcist In Another World,True,50932,強い
+The Rising of the Shield Hero,True,35790,強い
+The Room,False,7024,弱い
+The Rose of Versailles,True,338,弱い
+The Seven Deadly Sins,True,23755,強い
+The Seven Deadly Sins: Cursed by Light,True,23755,弱い
+The Seven Deadly Sins: Four Knights of the Apocalypse,True,51794,強い
+The Seven Deadly Sins: Grudge of Edinburgh Part 1,True,23755,弱い
+The Seven Deadly Sins: Grudge of Edinburgh Part 2,True,53911,弱い
+The Storm,False,57417,弱い
+The Stranger,False,56570,弱い
+The Strongest Magician in the Demon Lord's Army Was a Human,True,57876,強い
+The Strongest Sage with the Weakest Crest,True,47161,強い
+The Summer Hikaru Died,True,58913,強い
+The Three Musketeers,False,2333,弱い
+The Three Musketeers: D'Artagnan,False,2333,弱い
+The Three Musketeers: Milady,False,2333,弱い
+The Too-Perfect Saint: Tossed Aside by My Fiancé and Sold to Another Kingdom,True,60157,強い
+The Town,False,48056,弱い
+The Trip,False,7258,弱い
+The Unaware Atelier Meister,True,60140,強い
+The Unwanted Undead Adventurer,True,51648,強い
+The Way of The Househusband: The Movie,False,43692,弱い
+The Way of the Househusband,True,43692,強い
+The Witches,False,55835,弱い
+The Wrong Way to Use Healing Magic,True,49613,強い
+Thermae Romae Novae,True,43693,強い
+Time,False,29645,弱い
+To the Moon and Back,False,61833,弱い
+Tokyo Revengers,False,42249,弱い
+Tom and Jerry,False,53907,弱い
+Tom and Jerry: The Movie,False,53907,弱い
+Tomo-chan Is a Girl!,True,52305,強い
+Tomorrow,False,53666,弱い
+Totto-Chan The Little Girl at the Window,True,54764,弱い
+Tougen Anki,True,58811,強い
+Transformers,False,2284,弱い
+Transformers: Age of Extinction,False,2284,弱い
+Transformers: Dark of the Moon,False,2284,弱い
+Transformers: Revenge of the Fallen,False,2284,弱い
+Transformers: Rise of the Beasts,False,2284,弱い
+Transformers: The Last Knight,False,2284,弱い
+Treasure,False,40364,弱い
+Trigger,False,36289,弱い
+Trillion Game,False,56662,強い
+Troubleshooter,False,46695,弱い
+True Beauty,False,57192,強い
+True Beauty: The Movie Part 1,False,57192,弱い
+True Beauty: The Movie Part 2,False,57192,弱い
+Trust,False,36606,弱い
+Trust Me,False,55964,弱い
+Trust Me: The False Prophet,False,55964,弱い
+Truth,False,41448,弱い
+Twilight,False,34972,強い
+Twilight: Saya in Sasara,False,34972,弱い
+"Uglymug, Epicfighter",True,60316,強い
+Ultraman: Rising,False,36871,弱い
+Undead Unluck,True,52741,強い
+Under Ninja,True,49766,強い
+Undertaker,False,61215,弱い
+Underworld,False,5543,弱い
+Underworld: Blood Wars,False,5543,弱い
+Underworld: Evolution,False,5543,弱い
+Underworld: Rise of the Lycans,False,5543,弱い
+Until Dawn,False,55486,弱い
+Untouchable,False,56346,弱い
+Ushio & Tora,True,842,強い
+Usogui,False,13303,弱い
+VINLAND SAGA,True,37521,強い
+Vagabond,False,53337,弱い
+Violet Evergarden the Movie,True,37987,強い
+Viral Hit,True,58080,強い
+Voice,False,55481,弱い
+Vortex,False,60550,弱い
+WITCH WATCH,True,59597,強い
+Wander,False,59518,弱い
+Wanted,False,28235,弱い
+Warrior,False,32920,弱い
+We Were There: First Love,False,1222,弱い
+We Were There: True Love,False,1222,弱い
+Weathering with You,True,38826,強い
+Where Am I Going?,False,52633,弱い
+White Bird: A Wonder Story,False,38341,弱い
+White Snake,False,38740,強い
+Why Does Nobody Remember Me in This World?,True,56062,強い
+Wildflower,False,54661,弱い
+Wind Breaker,True,54900,強い
+Wish,False,1958,弱い
+Wistoria: Wand and Sword,True,58059,強い
+Witch Hat Atelier,True,51553,強い
+With Love,False,43722,弱い
+Wolf Children,True,12355,強い
+Wolf King,False,46167,弱い
+Wonder,False,28085,弱い
+Wonder Woman,False,16810,弱い
+Wonderland,False,37937,弱い
+Wotakoi: Love is Hard for Otaku,False,35968,弱い
+Wu Kong,False,61752,弱い
+Ya Boy Kongming!,True,50380,強い
+Yakitate!! Japan,True,28,強い
+Yakuza Fiancé: Raise wa Tanin ga Ii,True,56964,強い
+You and I Are Polar Opposites,True,60371,弱い
+You and Me,False,10460,弱い
+Your Letter,False,60020,弱い
+Your Name,True,32281,強い
+Youth,False,40633,弱い
+Yowamushi Pedal,False,18179,弱い
+Yu Yu Hakusho,False,392,強い
+Yu Yu Hakusho: Ghost Files,True,392,強い
+Zom 100: Bucket List of the Dead,False,54112,弱い
+dororo,True,37520,強い
+maboroshi,True,49303,強い
+Ōoku: The Inner Chambers,True,54850,強い
+【OSHI NO KO】,True,52034,強い
+레드슈즈,False,48305,弱い
