@@ -32,3 +32,104 @@ q1_anime_share:            # #2 Q1 どの国で、日本のアニメはよく見
     log2_gdp_pc: {column: gdp_pc, transform: log2, scale: 1, label: 1人当たりGDP が2倍}
     internet_10pt: {column: internet_pct, transform: none, scale: 10, label: ネット利用率が10ポイント高い}
     age_0_14_10pt: {column: age_0_14_pct, transform: none, scale: 10, label: 0〜14歳の割合が10ポイント高い}
+
+country_names:             # 図・まとめで使う国名（ISO 2文字 → 日本語）。"NO"（ノルウェー）は引用符が要る
+  JP: 日本
+  KR: 韓国
+  TW: 台湾
+  HK: 香港
+  VN: ベトナム
+  TH: タイ
+  ID: インドネシア
+  PH: フィリピン
+  MY: マレーシア
+  SG: シンガポール
+  IN: インド
+  PK: パキスタン
+  BD: バングラデシュ
+  LK: スリランカ
+  MV: モルディブ
+  SA: サウジアラビア
+  AE: アラブ首長国連邦
+  EG: エジプト
+  QA: カタール
+  KW: クウェート
+  BH: バーレーン
+  OM: オマーン
+  JO: ヨルダン
+  LB: レバノン
+  IL: イスラエル
+  MA: モロッコ
+  TR: トルコ
+  NG: ナイジェリア
+  KE: ケニア
+  ZA: 南アフリカ
+  MU: モーリシャス
+  RE: レユニオン
+  GB: 英国
+  DE: ドイツ
+  FR: フランス
+  ES: スペイン
+  IT: イタリア
+  NL: オランダ
+  BE: ベルギー
+  AT: オーストリア
+  CH: スイス
+  IE: アイルランド
+  PT: ポルトガル
+  SE: スウェーデン
+  "NO": ノルウェー
+  DK: デンマーク
+  FI: フィンランド
+  IS: アイスランド
+  PL: ポーランド
+  CZ: チェコ
+  SK: スロバキア
+  HU: ハンガリー
+  RO: ルーマニア
+  BG: ブルガリア
+  GR: ギリシャ
+  HR: クロアチア
+  SI: スロベニア
+  RS: セルビア
+  LT: リトアニア
+  LV: ラトビア
+  EE: エストニア
+  LU: ルクセンブルク
+  MT: マルタ
+  CY: キプロス
+  UA: ウクライナ
+  RU: ロシア
+  US: 米国
+  CA: カナダ
+  MX: メキシコ
+  BR: ブラジル
+  AR: アルゼンチン
+  CL: チリ
+  CO: コロンビア
+  PE: ペルー
+  EC: エクアドル
+  BO: ボリビア
+  PY: パラグアイ
+  UY: ウルグアイ
+  VE: ベネズエラ
+  GT: グアテマラ
+  HN: ホンジュラス
+  SV: エルサルバドル
+  NI: ニカラグア
+  CR: コスタリカ
+  PA: パナマ
+  DO: ドミニカ共和国
+  JM: ジャマイカ
+  TT: トリニダード・トバゴ
+  BS: バハマ
+  GP: グアドループ
+  MQ: マルティニーク
+  AU: オーストラリア
+  NZ: ニュージーランド
+  NC: ニューカレドニア
+
+figures:                   # v2 の図（reports/figures/v2_*.png）
+  q1_share_top_n: 25       # 国別の割合の図に並べる国の数（割合の高い順）
+  q1_highlight_regions: [東アジア, 東南アジア]   # 地域×年の図で赤・濃い灰で目立たせる地域
+  full_year_weeks: 52      # これより週が少ない年は、軸に週の数を書く（1年分に満たない年）
