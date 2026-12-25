@@ -1,0 +1,50 @@
+"""読み込みクラスが、列の名前をそろえ、足りない列を見つけるか。"""
+import pandas as pd
+import pytest
+
+from anime_market.v2.loaders import MalAnimeLoader, NetflixTop10Loader
+
+
+def _netflix_tsv(path):
+    path.write_text(
+        "country_name\tcountry_iso2\tweek\tcategory\tweekly_rank\tshow_title\tseason_title\tcumulative_weeks_in_top_10\n"
+        "Japan\tJP\t2024-01-07\tTV\t1\tONE PIECE\tONE PIECE: Season 1\t3\n"
+        "Japan\tJP\t2024-01-07\tFilms\t2\tSome Film\tN/A\t1\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_netflix_loader_renames_and_blanks_na(tmp_path):
+    df = NetflixTop10Loader(_netflix_tsv(tmp_path / "n.tsv")).load()
+    assert list(df.columns) == list(NetflixTop10Loader.columns)
+    assert df.loc[0, "country"] == "JP" and df.loc[0, "rank"] == 1
+    assert pd.isna(df.loc[1, "season_title"])
+    assert df["week"].dtype.kind == "M"
+
+
+def test_mal_loader_extracts_start_year(tmp_path):
+    p = tmp_path / "a.csv"
+    pd.DataFrame({
+        "id": [21], "title_name": ["One Piece"], "english_name": ["One Piece"], "japanese_name": ["ONE PIECE"],
+        "synonymns": ["OP"], "item_type": ["TV"], "members": [100], "airing_date": ["Oct 20, 1999 to ?"], "studios": ['["Toei Animation"]'],
+        "description": ["..."],
+    }).to_csv(p, index=False)
+    df = MalAnimeLoader(p).load()
+    assert df.loc[0, "mal_id"] == 21 and df.loc[0, "start_year"] == 1999
+    assert df.loc[0, "studios"] == "Toei Animation"
+
+
+def test_parse_studios():
+    p = MalAnimeLoader.parse_studios
+    assert p('["Studio N", "Cocktail Media"]') == "Studio N, Cocktail Media"
+    assert p(float("nan")) == "" and p("broken[") == "broken["
+
+
+def test_missing_file_and_columns(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        NetflixTop10Loader(tmp_path / "none.tsv").load()
+    p = tmp_path / "bad.tsv"
+    p.write_text("country_iso2\tweek\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        NetflixTop10Loader(p).load()
