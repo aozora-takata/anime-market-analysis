@@ -1,4 +1,4 @@
-"""v2 の図（PNG）。結果の表を読んで描くだけで、数字は計算し直さない。強調は赤1色、ほかは灰色。"""
+"""v2 の図（PNG）。結果の表を読んで描くだけで、数字は計算し直さない。字はヒラギノ明朝 ProN、軸は黒、強調は赤1色、図の文字に句読点は使わない。"""
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -16,9 +16,11 @@ from .. import paths  # noqa: E402
 from .base import Config  # noqa: E402
 
 RED, DARK, MID, LIGHT, INK, SUB = "#C8102E", "#404040", "#8C8C8C", "#D0D0D0", "#1A1A1A", "#595959"
+AXIS = "#000000"  # 軸・目盛り・軸の文字は黒（灰色にしない）
+NO_PUNCT = "、。"  # 図の文字に使わない句読点
 STYLE = {
-    "font.family": ["Arial", "Hiragino Sans", "DejaVu Sans"],
-    "font.size": 11, "axes.edgecolor": LIGHT, "axes.labelcolor": SUB, "xtick.color": SUB, "ytick.color": SUB,
+    "font.family": ["Hiragino Mincho ProN"],
+    "font.size": 11, "axes.edgecolor": AXIS, "axes.labelcolor": AXIS, "xtick.color": AXIS, "ytick.color": AXIS,
     "axes.spines.top": False, "axes.spines.right": False, "axes.titlesize": 13, "axes.titleweight": "bold",
     "axes.titlecolor": INK, "axes.titlelocation": "left", "figure.dpi": 150, "savefig.bbox": "tight",
 }
@@ -60,13 +62,19 @@ class Figure(ABC):
 
     def draw(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
         """
-        決まった体裁（字体・色・大きさ）を当てて、plot() で図を描く。ファイルは読み書きしない。
+        決まった体裁（字体・色・大きさ）を当てて plot() で図を描き、図の文字に句読点が無いか確かめる。
+        ファイルは読み書きしない。
 
         入力：tables — load() の辞書
-        出力：matplotlib の図
+        出力：matplotlib の図（句読点が入っていれば ValueError）
         """
         with plt.rc_context(STYLE):
-            return self.plot(tables)
+            fig = self.plot(tables)
+        texts = [t.get_text() for t in fig.findobj(matplotlib.text.Text)]
+        used = sorted({c for t in texts for c in t if c in NO_PUNCT})
+        if used:
+            raise ValueError(f"図の文字に句読点 {used} が入っています。句読点を使わない書き方にする")
+        return fig
 
     @abstractmethod
     def plot(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
@@ -143,8 +151,8 @@ class Q1ShareFigure(Figure):
             ax.text(hi + 0.6, yi, f"{s:.1f}%", va="center", fontsize=9, color=INK)
         ax.set_yticks(list(y), r["label"], fontsize=10)
         ax.set_xlim(0, r["hi"].max() * 1.15)
-        ax.set_xlabel("TV の Top10 の枠のうち、日本のアニメの割合（%）　線は95%区間")
-        ax.set_title(f"日本のアニメは、どの国でよく見られているか（上位{len(r)}か国）")
+        ax.set_xlabel("TV の Top10 の枠のうち日本のアニメの割合（%）　線は95%区間")
+        ax.set_title(f"日本のアニメはどの国でよく見られているか（上位{len(r)}か国）")
         ax.tick_params(axis="y", length=0)
         return fig
 
@@ -187,7 +195,7 @@ class Q1RegionYearFigure(Figure):
                                 for y in d.index])
         ax.set_xlim(d.index[0] - 0.2, d.index[-1] + 1.2)
         ax.set_ylabel("日本のアニメの割合（%）")
-        ax.set_title("地域ごとの、日本のアニメの割合（TV の Top10）")
+        ax.set_title("地域ごとの日本のアニメの割合（TV の Top10）")
         return fig
 
 

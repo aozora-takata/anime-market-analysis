@@ -1,4 +1,5 @@
 """v2 の図が、結果の表から正しく描けるか（数字を計算し直さないか）。"""
+import matplotlib.text
 import pandas as pd
 import pytest
 
@@ -47,3 +48,20 @@ def test_unknown_country_code_stops(tmp_path):
     f = Q1ShareFigure(config=_config(tmp_path), output_dir=tmp_path)
     with pytest.raises(KeyError):
         f.rows(_share().replace({"country": {"VN": "XX"}}))
+
+
+def test_figure_text_has_no_punctuation(tmp_path):
+    f = Q1ShareFigure(config=_config(tmp_path), output_dir=tmp_path)
+    fig = f.draw({"share": _share()})
+    texts = "".join(t.get_text() for t in fig.findobj(matplotlib.text.Text))
+    assert "、" not in texts and "。" not in texts
+
+
+
+def test_punctuation_in_figure_stops(tmp_path):
+    p = tmp_path / "v2.yaml"
+    p.write_text("country_names: {JP: 日本, VN: ベトナム、南部, US: 米国}\n"
+                 "figures: {q1_share_top_n: 2, q1_highlight_regions: [東アジア], full_year_weeks: 52}\n", encoding="utf-8")
+    f = Q1ShareFigure(config=Config(p), output_dir=tmp_path)
+    with pytest.raises(ValueError):
+        f.draw({"share": _share()})
