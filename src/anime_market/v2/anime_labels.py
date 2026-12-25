@@ -1,0 +1,132 @@
+"""
+#1 人が確かめた表（netflix_anime_review.csv）から、Netflix の作品の「アニメか」のラベル表を作る。
+
+使い方：.venv/bin/python -m anime_market.v2.anime_labels
+出力：data/interim/netflix_anime_labels.csv（列 show_title, is_anime, mal_id）
+"""
+from __future__ import annotations
+
+import io
+from pathlib import Path
+
+import pandas as pd
+
+from .. import paths
+from .base import Analysis, Config
+from .netflix_labels import NetflixAnimeCandidates
+
+TRUE_WORDS = {"true", "anime", "1", "yes"}
+FALSE_WORDS = {"false", "not_anime", "0", "no"}
+
+
+class ReviewSheetReader:
+    """
+    人が編集した確認用の表を、文字コードを順に試して読む（Excel で保存すると UTF-8 でなくなることがあるため）。
+    使うのは英数字の列（decision と数字の列）だけなので、どの文字コードで読めても結果は変わらない。
+    作品名は文字化けしうるので使わず、元の候補の表から戻す。
+
+    入力：encodings — 試す文字コードの順
+    出力：read() で、全列を文字列のまま読んだ表と、読めた文字コードを返す
+    """
+
+    def __init__(self, encodings: list[str]) -> None:
+        """
+        試す文字コードを決める。
+
+        入力：encodings — 例 ["utf-8-sig", "cp932", "mac_roman"]
+        出力：なし
+        """
+        self.encodings = encodings
+
+    def read(self, path: Path) -> tuple[pd.DataFrame, str]:
+        """
+        ファイルを、最初に読めた文字コードで読む。
+
+        入力：path — 確認用の表の場所
+        出力：（全列が文字列の表, 読めた文字コード）。どれでも読めなければ ValueError
+        """
+        raw = Path(path).read_bytes()
+        for enc in self.encodings:
+            try:
+                text = raw.decode(enc)
+            except UnicodeDecodeError:
+                continue
+            return pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False), enc
+        raise ValueError(f"{path} を {self.encodings} のどれでも読めません")
+
+
+class AnimeLabelBuilder(Analysis):
+    """
+    確認用の表の decision を、元の候補の表と数字の列で突き合わせ、作品ごとのラベル表にする。
+
+    入力：config — 設定（節 netflix_labels）、review_path — 人が確かめた表、
+          candidates_path — 照合の全件の表（作品名を正しく戻すため）、output_dir — 出力先
+    出力：run() で、ラベル表（anime_labels）を書き出し、その場所を返す
+    """
+
+    name = "netflix"
+
+    def __init__(self, config: Config | None = None,
+                 review_path: Path = paths.INTERIM / "netflix_anime_review.csv",
+                 candidates_path: Path = paths.INTERIM / "netflix_anime_candidates.csv",
+                 output_dir: Path = paths.INTERIM) -> None:
+        """
+        設定と、読み書きする場所を決める。
+
+        入力：config, review_path, candidates_path, output_dir（クラスの説明を参照）
+        出力：なし
+        """
+        super().__init__(output_dir=output_dir)
+        self.config = config or Config()
+        cfg = self.config.section("netflix_labels")
+        self.reader = ReviewSheetReader(cfg["review_encodings"])
+        self.key = list(cfg["review_key"])
+        self.review_path = Path(review_path)
+        self.candidates_path = Path(candidates_path)
+
+    def load(self) -> dict[str, pd.DataFrame]:
+        """
+        人が確かめた表と、照合の全件の表を読む。
+
+        入力：なし
+        出力：{"review": 確認用の表（全列が文字列）, "candidates": 照合の全件の表}
+        """
+        review, _ = self.reader.read(self.review_path)
+        return {"review": review, "candidates": pd.read_csv(self.candidates_path)}
+
+    @staticmethod
+    def parse_decision(value: str) -> bool | None:
+        """
+        decision の欄の値を、真偽値にする。
+
+        入力：value — 例 "TRUE", "anime", "FALSE", "not_anime"（大文字・小文字は問わない）
+        出力：True（アニメ）/ False（アニメでない）/ None（空欄や読めない値）
+        """
+        v = str(value).strip().lower()
+        return True if v in TRUE_WORDS else False if v in FALSE_WORDS else None
+
+    def compute(self, data: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+        """
+        確認用の表の decision を、元の候補の表の作品名に戻してラベル表にする。
+
+        入力：data — {"review": 確認用の表, "candidates": 照合の全件の表}
+        出力：{"anime_labels": 列 show_title, is_anime, mal_id の表（作品名の順）}
+              決めていない行・元の表と合わない行があれば ValueError
+        """
+        cand = data["candidates"]
+        cand = cand if "decision" in cand.columns else cand.assign(decision="")
+        original = NetflixAnimeCandidates(config=self.config).review(cand).astype({k: str for k in self.key})
+        review = data["review"].assign(is_anime=data["review"]["decision"].map(self.parse_decision))
+        undecided = review[review["is_anime"].isna()]
+        if len(undecided):
+            raise ValueError(f"decision が空か読めない行が {len(undecided)} 行あります：{undecided['mal_id'].tolist()[:10]}")
+        merged = original.merge(review[self.key + ["is_anime"]], on=self.key, how="outer", indicator=True)
+        if not (merged["_merge"] == "both").all():
+            raise ValueError("確認用の表と元の表で、合わない行があります（行を足したり消したりしていないか確かめる）")
+        out = merged[["show_title", "is_anime", "mal_id"]].astype({"is_anime": bool})
+        return {"anime_labels": out.sort_values("show_title").reset_index(drop=True)}
+
+
+if __name__ == "__main__":
+    for path in AnimeLabelBuilder().run().values():
+        print(f"written: {path}")  # コマンドとして実行したときの表示だけ
