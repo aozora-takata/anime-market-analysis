@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from anime_market.v2.loaders import MalAnimeLoader, NetflixTop10Loader
+from anime_market.v2.loaders import AnimeLabelsLoader, MalAnimeLoader, NetflixTop10Loader, WdiLoader
 
 
 def _netflix_tsv(path):
@@ -48,3 +48,16 @@ def test_missing_file_and_columns(tmp_path):
     p.write_text("country_iso2\tweek\n", encoding="utf-8")
     with pytest.raises(ValueError):
         NetflixTop10Loader(p).load()
+
+
+def test_labels_loader_reads_booleans(tmp_path):
+    p = tmp_path / "l.csv"
+    p.write_text("show_title,is_anime,mal_id\nA,True,1\nB,False,2\n", encoding="utf-8")
+    df = AnimeLabelsLoader(p).load()
+    assert df["is_anime"].tolist() == [True, False]
+
+
+def test_wdi_loader_drops_duplicate_countries(tmp_path):
+    p = tmp_path / "w.csv"
+    p.write_text("country,gdp_pc,internet_pct,age_0_14_pct,population\nVN,5000,84,23,1\nVN,5000,84,23,1\n", encoding="utf-8")
+    assert len(WdiLoader(p).load()) == 1
