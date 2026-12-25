@@ -90,6 +90,8 @@ class FindingsV2:
               "| 国の特徴 | オッズ比（95%区間） | p 値 | VIF |", "|---|---|---|---|"]
         L += [f"| {r.label} | {r.odds_ratio:.2f}（{r.or_lo:.2f}〜{r.or_hi:.2f}） | p = {r.p:.3f} | {r.vif:.1f} |"
               for r in reg.itertuples()]
+        L += ["", "- 読み方：過分散が大きく、国の特徴3つでは国ごとの差の多くを説明できない。"
+              "結論は「1人当たりGDP が高い国ほど、日本のアニメの割合が低い傾向がある」にとどめる"]
         return "\n".join(L)
 
     def build(self, t: dict[str, pd.DataFrame]) -> str:

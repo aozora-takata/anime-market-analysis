@@ -30,6 +30,7 @@ def test_q1_section_has_numbers_from_tables(tmp_path):
     assert "0.62（0.43〜0.89）" in text and "p = 0.009" in text
     assert "| 東アジア | 26.6% | 20.2% |" in text
     assert "13週ずつ" in text and "2000回" in text  # 設定から入る
+    assert "傾向がある」にとどめる" in text  # 回帰の読み方の限界を書く
 
 
 def test_build_has_header_and_note(tmp_path):
