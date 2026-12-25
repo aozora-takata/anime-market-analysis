@@ -85,3 +85,26 @@ def test_compute_requires_weak_sheet_decided(tmp_path):
 def _weak(decision):
     return pd.DataFrame({"category": ["TV"], "slots": ["3"], "n_countries": ["1"], "netflix_first_year": ["2026"],
                          "mal_id": ["3"], "decision": [decision]})
+
+
+def _twins():
+    # 数字の列がまったく同じ映画2本（強い一致）
+    c = _candidates().iloc[[0, 0]].assign(show_title=["Movie Part 1", "Movie Part 2"])
+    return pd.concat([c, _candidates().iloc[[2]]], ignore_index=True)
+
+
+def test_twins_with_same_decision_are_labeled_once_each(tmp_path):
+    b = AnimeLabelBuilder(config=_config(tmp_path), output_dir=tmp_path)
+    row = {"category": "TV", "slots": "10", "n_countries": "5", "netflix_first_year": "2023", "mal_id": "1"}
+    strong = pd.DataFrame([{**row, "decision": "TRUE"}, {**row, "decision": "TRUE"}])
+    out = b.compute({"anime_review": strong, "anime_review_weak": _weak("FALSE"), "candidates": _twins()})["anime_labels"]
+    assert sorted(out["show_title"]) == ["Movie Part 1", "Movie Part 2", "Yomi no Tsugai"]  # 行が増えない
+    assert out.set_index("show_title").loc[["Movie Part 1", "Movie Part 2"], "is_anime"].all()
+
+
+def test_twins_with_conflicting_decisions_stop(tmp_path):
+    b = AnimeLabelBuilder(config=_config(tmp_path), output_dir=tmp_path)
+    row = {"category": "TV", "slots": "10", "n_countries": "5", "netflix_first_year": "2023", "mal_id": "1"}
+    strong = pd.DataFrame([{**row, "decision": "TRUE"}, {**row, "decision": "FALSE"}])
+    with pytest.raises(ValueError, match="判定が食い違って"):
+        b.compute({"anime_review": strong, "anime_review_weak": _weak("FALSE"), "candidates": _twins()})

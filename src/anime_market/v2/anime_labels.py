@@ -127,7 +127,15 @@ class AnimeLabelBuilder(Analysis):
             if len(undecided):
                 raise ValueError(f"{name}：decision が空か読めない行が {len(undecided)} 行あります"
                                  f"（mal_id {undecided['mal_id'].tolist()[:10]}）")
-            merged = original.merge(review[self.key + ["is_anime"]], on=self.key, how="outer", indicator=True)
+            # 数字の列の組が同じ作品（例 Top10 に1回だけ入った映画の続編2本）は、行を見分けられない。
+            # 判定がそろっていればその判定を全員に付け、食い違っていれば止める
+            conflict = review.groupby(self.key)["is_anime"].nunique()
+            if (conflict > 1).any():
+                ids = conflict[conflict > 1].reset_index()["mal_id"].tolist()
+                raise ValueError(f"{name}：数字の列が同じ作品で判定が食い違っています（mal_id {ids}）。同じ判定にそろえる")
+            review = review.drop_duplicates(self.key)
+            merged = original.merge(review[self.key + ["is_anime"]], on=self.key, how="outer", indicator=True,
+                                    validate="many_to_one")
             if not (merged["_merge"] == "both").all():
                 raise ValueError(f"{name}：確認用の表と元の表で、合わない行があります（行を足したり消したりしていないか確かめる）")
             parts.append(merged[["show_title", "is_anime", "mal_id"]].assign(strength=strength))
