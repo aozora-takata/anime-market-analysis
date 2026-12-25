@@ -26,3 +26,7 @@ q1_anime_share:            # #2 Q1 どの国で、日本のアニメはよく見
     北米: [US, CA]
     中南米: [MX, BR, AR, CL, CO, PE, EC, BO, PY, UY, VE, GT, HN, SV, NI, CR, PA, DO, JM, TT, BS, GP, MQ]
     オセアニア: [AU, NZ, NC]
+  regression_predictors:   # 回帰の説明変数（列 → 変換）。結果は「この変化でオッズが何倍か」で読む
+    log2_gdp_pc: {column: gdp_pc, transform: log2, scale: 1, label: 1人当たりGDP が2倍}
+    internet_10pt: {column: internet_pct, transform: none, scale: 10, label: ネット利用率が10ポイント高い}
+    age_0_14_10pt: {column: age_0_14_pct, transform: none, scale: 10, label: 0〜14歳の割合が10ポイント高い}

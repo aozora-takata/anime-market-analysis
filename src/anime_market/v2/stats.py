@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+from scipy import stats
 
 
 class BlockBootstrap:
@@ -59,3 +62,65 @@ class BlockBootstrap:
         a = (1 - self.ci) / 2
         lo, hi = np.quantile(boot, [a, 1 - a])
         return float(est), float(lo), float(hi)
+
+
+class QuasiBinomialLogit:
+    """
+    割合（成功の数 ÷ 試行の数）を、説明変数にロジスティック回帰する（二項 GLM）。
+    ばらつきが二項分布より大きい分は、ピアソンのカイ2乗で推定した分散の倍率（dispersion）で
+    標準誤差を広げる（準二項）。
+
+    入力：ci — 区間の幅（例 0.95）
+    出力：fit() で、説明変数ごとの係数・オッズ比・区間・p 値・VIF の表を返す
+    """
+
+    def __init__(self, ci: float) -> None:
+        """
+        区間の幅を決める。
+
+        入力：ci — 区間の幅（0〜1）
+        出力：なし
+        """
+        self.ci = ci
+        self.dispersion: float | None = None
+        self.n_obs: int | None = None
+
+    @staticmethod
+    def vif(x: pd.DataFrame) -> pd.Series:
+        """
+        説明変数ごとの VIF（ほかの説明変数でどれだけ説明できてしまうか。10を超えると多重共線性を疑う）。
+
+        入力：x — 説明変数の表（定数項を含めない）
+        出力：説明変数の名前 → VIF の Series（説明変数が1つなら 1）
+        """
+        if x.shape[1] < 2:
+            return pd.Series(1.0, index=x.columns)
+        corr_inv = np.linalg.inv(np.corrcoef(x.to_numpy(float), rowvar=False))
+        return pd.Series(np.diag(corr_inv), index=x.columns)
+
+    def fit(self, successes: pd.Series, trials: pd.Series, x: pd.DataFrame) -> pd.DataFrame:
+        """
+        準二項のロジスティック回帰を当てはめる。
+
+        入力：successes — 成功の数（例 アニメの枠の数）、trials — 試行の数（例 全部の枠の数）、
+              x — 説明変数の表（定数項は中で足す）。行はそろえておく
+        出力：列 term, coef, se, odds_ratio, or_lo, or_hi, p, vif の表（定数項は除く）。
+              self.dispersion（分散の倍率）と self.n_obs（国の数）も入る
+        """
+        # 割合と重み（試行の数）で渡す。成功・失敗の2列で渡すと、ピアソンのカイ2乗に試行の数の重みが入らず、
+        # 分散の倍率が試行の数の分だけ小さく出る（statsmodels の仕様）
+        trials_arr = trials.to_numpy(float)
+        endog = successes.to_numpy(float) / trials_arr
+        exog = sm.add_constant(x.astype(float), has_constant="add")
+        res = sm.GLM(endog, exog, family=sm.families.Binomial(), var_weights=trials_arr).fit(scale="X2")
+        self.dispersion = float(res.scale)
+        self.n_obs = int(res.nobs)
+        z = stats.norm.ppf(0.5 + self.ci / 2)
+        out = pd.DataFrame({"term": res.params.index, "coef": res.params.to_numpy(), "se": res.bse.to_numpy(),
+                            "p": res.pvalues.to_numpy()})
+        out = out[out["term"] != "const"].reset_index(drop=True)
+        out["odds_ratio"] = np.exp(out["coef"])
+        out["or_lo"] = np.exp(out["coef"] - z * out["se"])
+        out["or_hi"] = np.exp(out["coef"] + z * out["se"])
+        out["vif"] = out["term"].map(self.vif(x))
+        return out[["term", "coef", "se", "odds_ratio", "or_lo", "or_hi", "p", "vif"]]

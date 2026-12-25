@@ -49,3 +49,49 @@ def test_rejects_bad_input():
         BlockBootstrap(0, 10, 0.95, np.random.default_rng(0))
     with pytest.raises(ValueError):
         _bb(13).ratio_interval(np.ones(3), np.ones(4))
+
+
+def _overdispersed(seed=0, n_countries=300, trials=2000, b=0.8):
+    import pandas as pd
+
+    rng = np.random.default_rng(seed)
+    x = rng.normal(0, 1, n_countries)
+    p = 1 / (1 + np.exp(-(-3 + b * x)))
+    p = rng.beta(p * 50, (1 - p) * 50)  # 二項分布より大きいばらつき
+    k = rng.binomial(trials, p)
+    return pd.Series(k), pd.Series(np.full(n_countries, trials)), pd.DataFrame({"x": x})
+
+
+def test_quasi_binomial_recovers_slope_and_detects_overdispersion():
+    from anime_market.v2.stats import QuasiBinomialLogit
+
+    k, n, x = _overdispersed()
+    m = QuasiBinomialLogit(ci=0.95)
+    r = m.fit(k, n, x).set_index("term")
+    assert r.loc["x", "coef"] == pytest.approx(0.8, abs=0.15)
+    assert r.loc["x", "or_lo"] < np.exp(0.8) < r.loc["x", "or_hi"]
+    assert m.dispersion > 5 and m.n_obs == 300  # 過分散を見つける
+
+
+def test_vif_flags_collinear_predictors():
+    import pandas as pd
+
+    from anime_market.v2.stats import QuasiBinomialLogit
+
+    rng = np.random.default_rng(3)
+    a = rng.normal(size=500)
+    x = pd.DataFrame({"a": a, "b": a + rng.normal(scale=0.1, size=500), "c": rng.normal(size=500)})
+    v = QuasiBinomialLogit.vif(x)
+    assert v["a"] > 10 and v["b"] > 10 and v["c"] < 2
+
+
+def test_quasi_binomial_interval_has_nominal_coverage():
+    # 分散の倍率を正しく推定できていれば、95%区間はおよそ95%の割合で真の値を含む
+    from anime_market.v2.stats import QuasiBinomialLogit
+
+    hits = 0
+    for seed in range(100):
+        k, n, x = _overdispersed(seed=seed)
+        r = QuasiBinomialLogit(ci=0.95).fit(k, n, x).set_index("term").loc["x"]
+        hits += r["or_lo"] < np.exp(0.8) < r["or_hi"]
+    assert hits >= 88
