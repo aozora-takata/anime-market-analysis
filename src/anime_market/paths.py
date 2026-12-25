@@ -13,6 +13,11 @@ BOXOFFICE_CSV = RAW / "boxoffice" / "boxoffice_mojo_2026-12-21.csv"
 WDI_SMALL_CSV = RAW / "wdi" / "wdi_small_2015_2025.csv"
 WDI_FULL_CSV = RAW / "wdi" / "WDICSV.csv"
 
+# v2 で使うデータ
+INTERIM = ROOT / "data" / "interim"
+NETFLIX_TOP10_TSV = RAW / "netflix" / "all-weeks-countries.tsv"
+MAL_ANIME_CSV = RAW / "mal_meta" / "anime_entries.csv"  # 作品一覧（名前の照合だけに使う）
+
 BENCH = ["FR", "HK"]  # 既存拠点（比較の基準）
 TARGETS = ["VN", "IN", "SA", "AE", "EG", "NG", "KE", "ZA"]  # まだ行き届いていない地域
 EXCLUDE_EVENTS = ["JP", "KR", "CN"]  # 本国と、Google が主でない国
