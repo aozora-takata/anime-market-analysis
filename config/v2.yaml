@@ -1,0 +1,8 @@
+# v2 の分析の設定（コードに数字を直接書かないため）
+
+netflix_labels:            # #1 Netflix Top10 の作品に「アニメか」のラベルを付ける
+  min_members: 10000       # MyAnimeList の登録者がこれ未満の作品との一致は「弱い」とする（無名の同名作品を除くため）
+  min_key_length: 4        # 照合に使う名前の最短の長さ（"OP" のような短い別名での誤一致を防ぐ）
+  type_map:                # Netflix の区分 → 対応する MyAnimeList の種類
+    Films: [Movie]
+    TV: [TV, ONA, OVA, TV Special, Special]
