@@ -9,12 +9,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from .. import paths
 from .base import Analysis, Config
 from .loaders import AnimeLabelsLoader, NetflixTop10Loader, WdiLoader
-from .stats import BlockBootstrap
+from .stats import BlockBootstrap, QuasiBinomialLogit
 
 
 class Q1AnimeShare(Analysis):
@@ -22,7 +23,7 @@ class Q1AnimeShare(Analysis):
     国ごとに、Netflix の TV の Top10 の枠のうちアニメが占める割合を、区間つきで求める。
 
     入力：config — 設定（節 q1_anime_share）、output_dir — 結果の表を書くフォルダ
-    出力：run() で、国別の割合（share）・地域と年ごとの割合（region_year）を書き出す
+    出力：run() で、国別の割合（share）・地域と年ごとの割合（region_year）・国の特徴との回帰（regression）を書き出す
     """
 
     name = "q1_anime_share"
@@ -96,15 +97,49 @@ class Q1AnimeShare(Analysis):
         out["share"] = out["anime_slots"] / out["slots"]
         return out
 
+    def predictors(self, wdi: pd.DataFrame) -> pd.DataFrame:
+        """
+        WDI から、設定した説明変数を作る（例 GDP は log2、ネット利用率は 10 で割る）。
+
+        入力：wdi — WDI の表（列 country と、設定の column に書いた列）
+        出力：index が country、列が説明変数の名前の表（欠けのある国は除く）
+        """
+        x = pd.DataFrame(index=wdi["country"])
+        for name, spec in self.cfg["regression_predictors"].items():
+            v = wdi.set_index("country")[spec["column"]].astype(float)
+            if spec["transform"] == "log2":
+                v = np.log2(v)
+            elif spec["transform"] != "none":
+                raise ValueError(f"変換 {spec['transform']} は使えません（log2 か none）")
+            x[name] = v / spec["scale"]
+        return x.dropna()
+
+    def regression(self, share: pd.DataFrame, wdi: pd.DataFrame) -> pd.DataFrame:
+        """
+        国ごとのアニメの枠の割合を、国の特徴（WDI）に準二項のロジスティック回帰する。
+        設定で外す国（日本・ロシア）と、WDI の無い国は使わない。
+
+        入力：share — country_share() の表、wdi — WDI の表
+        出力：列 term, label, coef, se, odds_ratio, or_lo, or_hi, p, vif, n_countries, dispersion の表
+        """
+        x = self.predictors(wdi)
+        d = share[~share["country"].isin(self.cfg["regression_exclude"])].set_index("country").join(x, how="inner")
+        model = QuasiBinomialLogit(self.cfg["ci"])
+        out = model.fit(d["anime_slots"], d["slots"], d[list(x.columns)])
+        labels = {k: v["label"] for k, v in self.cfg["regression_predictors"].items()}
+        return out.assign(label=out["term"].map(labels), n_countries=model.n_obs, dispersion=model.dispersion)[
+            ["term", "label", "coef", "se", "odds_ratio", "or_lo", "or_hi", "p", "vif", "n_countries", "dispersion"]]
+
     def compute(self, data: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         """
-        国別の割合と、地域・年ごとの割合を求める。
+        国別の割合、地域・年ごとの割合、国の特徴との回帰を求める。
 
         入力：data — {"top10": Top10 の表, "labels": ラベル表, "wdi": WDI の表}
-        出力：{"share": country_share() の表, "region_year": region_year() の表}
+        出力：{"share": country_share() の表, "region_year": region_year() の表, "regression": regression() の表}
         """
-        return {"share": self.country_share(data["top10"], data["labels"]),
-                "region_year": self.region_year(data["top10"], data["labels"])}
+        share = self.country_share(data["top10"], data["labels"])
+        return {"share": share, "region_year": self.region_year(data["top10"], data["labels"]),
+                "regression": self.regression(share, data["wdi"])}
 
 
 if __name__ == "__main__":

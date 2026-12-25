@@ -10,7 +10,10 @@ def _config(tmp_path):
     p = tmp_path / "v2.yaml"
     p.write_text(
         "q1_anime_share:\n  category: TV\n  block_weeks: 2\n  n_boot: 200\n  ci: 0.95\n"
-        "  regression_exclude: [JP]\n  regions: {東アジア: [JP], 東南アジア: [VN]}\n", encoding="utf-8")
+        "  regression_exclude: [JP]\n  regions: {東アジア: [JP], 東南アジア: [VN]}\n"
+        "  regression_predictors:\n"
+        "    log2_gdp_pc: {column: gdp_pc, transform: log2, scale: 1, label: GDP2倍}\n"
+        "    internet_10pt: {column: internet_pct, transform: none, scale: 10, label: ネット10pt}\n", encoding="utf-8")
     return Config(p)
 
 
@@ -48,3 +51,30 @@ def test_region_year(tmp_path):
     q = Q1AnimeShare(config=_config(tmp_path), output_dir=tmp_path)
     r = q.region_year(_top10(), _labels()).set_index("region")
     assert r.loc["東南アジア", "year"] == 2024 and r.loc["東南アジア", "share"] == pytest.approx(0.25)
+
+
+def test_predictors_transform(tmp_path):
+    q = Q1AnimeShare(config=_config(tmp_path), output_dir=tmp_path)
+    wdi = pd.DataFrame({"country": ["A", "B"], "gdp_pc": [1024.0, None], "internet_pct": [80.0, 50.0]})
+    x = q.predictors(wdi)
+    assert list(x.index) == ["A"]  # 欠けのある国は除く
+    assert x.loc["A", "log2_gdp_pc"] == pytest.approx(10) and x.loc["A", "internet_10pt"] == pytest.approx(8)
+
+
+def test_regression_excludes_home_and_finds_positive_gdp_effect(tmp_path):
+    import numpy as np
+
+    q = Q1AnimeShare(config=_config(tmp_path), output_dir=tmp_path)
+    rng = np.random.default_rng(0)
+    n = 60
+    gdp = 2 ** rng.uniform(9, 16, n)
+    net = rng.uniform(30, 99, n)
+    p = 1 / (1 + np.exp(-(-6 + 0.3 * np.log2(gdp))))
+    slots = np.full(n, 2790)
+    share = pd.DataFrame({"country": [f"C{i}" for i in range(n)], "slots": slots, "anime_slots": rng.binomial(slots, p)})
+    share = pd.concat([share, pd.DataFrame({"country": ["JP"], "slots": [2790], "anime_slots": [2000]})])
+    wdi = pd.DataFrame({"country": list(share["country"]), "gdp_pc": [*gdp, 40000.0], "internet_pct": [*net, 90.0]})
+    r = q.regression(share, wdi).set_index("term")
+    assert r.loc["log2_gdp_pc", "n_countries"] == n  # 日本は外れる
+    assert r.loc["log2_gdp_pc", "or_lo"] < np.exp(0.3) < r.loc["log2_gdp_pc", "or_hi"]
+    assert r.loc["log2_gdp_pc", "label"] == "GDP2倍"
