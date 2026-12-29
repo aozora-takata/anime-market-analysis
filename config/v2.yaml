@@ -6,6 +6,130 @@ netflix_labels:            # #1 Netflix Top10 の作品に「アニメか」の�
   type_map:                # Netflix の区分 → 対応する MyAnimeList の種類
     Films: [Movie]
     TV: [TV, ONA, OVA, TV Special, Special]
-  review_strength: 強い    # 人が確かめる表（anime_review）に載せる一致の強さ（2026-12-25 決定：強いだけ）
+  review_sheets:           # 人が確かめる表：一致の強さ → 表の名前（ファイルは data/interim/netflix_<名前>.csv）
+    強い: anime_review       # 2026-12-25 確認済み（290件）
+    弱い: anime_review_weak  # 2026-12-25 決定：弱いもすべて確かめる（新しい作品ほど登録者が少なく弱くなるため）
   review_encodings: [utf-8-sig, cp932, mac_roman]   # 確認用の表を読むときに試す文字コード（Excel で保存すると変わるため）
   review_key: [mal_id, slots, n_countries, netflix_first_year, category]   # 作品名が文字化けしても行を戻せる、数字の列の組
+
+q1_anime_share:            # #2 Q1 どの国で、日本のアニメはよく見られているか（Netflix Top10）
+  category: TV             # 数える枠（映画の枠はアニメが 0.2% しかないので外す）
+  block_weeks: 13          # ブロック・ブートストラップの1まとまり（13週＝3か月）
+  n_boot: 2000             # ブートストラップの回数
+  ci: 0.95                 # 区間の幅
+  regression_exclude: [JP, RU]   # 回帰から外す国：日本（本国）、ロシア（2022年に撤退し35週しかない）
+  regions:                 # 地域の分け方（年別の割合を地域ごとに並べるため）。"NO"（ノルウェー）は引用符が要る（無いと YAML が false と読む）
+    東アジア: [JP, KR, TW, HK]
+    東南アジア: [VN, TH, ID, PH, MY, SG]
+    南アジア: [IN, PK, BD, LK, MV]
+    中東・北アフリカ: [SA, AE, EG, QA, KW, BH, OM, JO, LB, IL, MA, TR]
+    サブサハラ: [NG, KE, ZA, MU, RE]
+    欧州: [GB, DE, FR, ES, IT, NL, BE, AT, CH, IE, PT, SE, "NO", DK, FI, IS, PL, CZ, SK, HU, RO, BG, GR, HR, SI, RS, LT, LV, EE, LU, MT, CY, UA, RU]
+    北米: [US, CA]
+    中南米: [MX, BR, AR, CL, CO, PE, EC, BO, PY, UY, VE, GT, HN, SV, NI, CR, PA, DO, JM, TT, BS, GP, MQ]
+    オセアニア: [AU, NZ, NC]
+  regression_predictors:   # 回帰の説明変数（列 → 変換）。結果は「この変化でオッズが何倍か」で読む
+    log2_gdp_pc: {column: gdp_pc, transform: log2, scale: 1, label: 1人当たりGDP が2倍}
+    internet_10pt: {column: internet_pct, transform: none, scale: 10, label: ネット利用率が10ポイント高い}
+    age_0_14_10pt: {column: age_0_14_pct, transform: none, scale: 10, label: 0〜14歳の割合が10ポイント高い}
+
+country_names:             # 図・まとめで使う国名（ISO 2文字 → 日本語）。"NO"（ノルウェー）は引用符が要る
+  JP: 日本
+  KR: 韓国
+  TW: 台湾
+  HK: 香港
+  VN: ベトナム
+  TH: タイ
+  ID: インドネシア
+  PH: フィリピン
+  MY: マレーシア
+  SG: シンガポール
+  IN: インド
+  PK: パキスタン
+  BD: バングラデシュ
+  LK: スリランカ
+  MV: モルディブ
+  SA: サウジアラビア
+  AE: アラブ首長国連邦
+  EG: エジプト
+  QA: カタール
+  KW: クウェート
+  BH: バーレーン
+  OM: オマーン
+  JO: ヨルダン
+  LB: レバノン
+  IL: イスラエル
+  MA: モロッコ
+  TR: トルコ
+  NG: ナイジェリア
+  KE: ケニア
+  ZA: 南アフリカ
+  MU: モーリシャス
+  RE: レユニオン
+  GB: 英国
+  DE: ドイツ
+  FR: フランス
+  ES: スペイン
+  IT: イタリア
+  NL: オランダ
+  BE: ベルギー
+  AT: オーストリア
+  CH: スイス
+  IE: アイルランド
+  PT: ポルトガル
+  SE: スウェーデン
+  "NO": ノルウェー
+  DK: デンマーク
+  FI: フィンランド
+  IS: アイスランド
+  PL: ポーランド
+  CZ: チェコ
+  SK: スロバキア
+  HU: ハンガリー
+  RO: ルーマニア
+  BG: ブルガリア
+  GR: ギリシャ
+  HR: クロアチア
+  SI: スロベニア
+  RS: セルビア
+  LT: リトアニア
+  LV: ラトビア
+  EE: エストニア
+  LU: ルクセンブルク
+  MT: マルタ
+  CY: キプロス
+  UA: ウクライナ
+  RU: ロシア
+  US: 米国
+  CA: カナダ
+  MX: メキシコ
+  BR: ブラジル
+  AR: アルゼンチン
+  CL: チリ
+  CO: コロンビア
+  PE: ペルー
+  EC: エクアドル
+  BO: ボリビア
+  PY: パラグアイ
+  UY: ウルグアイ
+  VE: ベネズエラ
+  GT: グアテマラ
+  HN: ホンジュラス
+  SV: エルサルバドル
+  NI: ニカラグア
+  CR: コスタリカ
+  PA: パナマ
+  DO: ドミニカ共和国
+  JM: ジャマイカ
+  TT: トリニダード・トバゴ
+  BS: バハマ
+  GP: グアドループ
+  MQ: マルティニーク
+  AU: オーストラリア
+  NZ: ニュージーランド
+  NC: ニューカレドニア
+
+figures:                   # v2 の図（reports/figures/v2_*.png）
+  q1_share_top_n: 25       # 国別の割合の図に並べる国の数（割合の高い順）
+  q1_highlight_regions: [東アジア, 東南アジア]   # 地域×年の図で赤・濃い灰で目立たせる地域
+  full_year_weeks: 52      # これより週が少ない年は、軸に週の数を書く（1年分に満たない年）

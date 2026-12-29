@@ -139,3 +139,63 @@ class MalAnimeLoader(Loader):
         except json.JSONDecodeError:
             return raw.strip()
         return ", ".join(str(n) for n in names) if isinstance(names, list) else str(names)
+
+
+class AnimeLabelsLoader(Loader):
+    """
+    確定したアニメのラベル表（#1 の結果）を読む。
+
+    入力：path — config/netflix_anime_labels.csv の場所
+    出力：列 show_title, is_anime の表（is_anime は真偽値）
+    """
+
+    columns = ("show_title", "is_anime")
+
+    def __init__(self, path: Path = paths.NETFLIX_ANIME_LABELS_CSV) -> None:
+        """
+        読むファイルを決める。
+
+        入力：path — ラベル表の場所
+        出力：なし
+        """
+        super().__init__(path)
+
+    def read(self) -> pd.DataFrame:
+        """
+        CSV を読み、is_anime を真偽値にする。
+
+        入力：なし
+        出力：列 show_title, is_anime, mal_id の表
+        """
+        df = pd.read_csv(self.path)
+        df["is_anime"] = df["is_anime"].astype(str).str.lower().eq("true")
+        return df
+
+
+class WdiLoader(Loader):
+    """
+    世界銀行 WDI の、国ごとの最新値を読む。
+
+    入力：path — data/processed/wdi.csv の場所
+    出力：列 country, gdp_pc, internet_pct, age_0_14_pct, population の表
+    """
+
+    columns = ("country", "gdp_pc", "internet_pct", "age_0_14_pct", "population")
+
+    def __init__(self, path: Path = paths.WDI_CSV) -> None:
+        """
+        読むファイルを決める。
+
+        入力：path — wdi.csv の場所
+        出力：なし
+        """
+        super().__init__(path)
+
+    def read(self) -> pd.DataFrame:
+        """
+        CSV を読み、国の重複を除く。
+
+        入力：なし
+        出力：列 country, gdp_pc, internet_pct, age_0_14_pct, population ほかの表
+        """
+        return pd.read_csv(self.path).drop_duplicates("country")
