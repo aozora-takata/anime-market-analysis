@@ -45,9 +45,11 @@ q2_entry:                  # #3 Q2 国によって、作品の入口（アニメ
   n_boot: 1000             # 15回の取得を引き直す回数
   ci: 0.95                 # 区間の幅
   k_candidates: [2, 3, 4, 5, 6]   # 型の数の候補（それぞれの安定性を表に出す）
-  n_clusters: 3            # 型の数（樹形図と安定性を見て決める。ユーザーの確認待ち）
+  n_clusters: 2            # 型の数（2026-12-29 決定：樹形図でいちばん大きく分かれ、ドラゴンボールでもそろう）
+  name_lift: 1.1           # 型の名前に入れる入口：全体の平均より1割以上多い入口（多い順に並べる）
+  set_labels: {forms_one_piece: ONE PIECE, forms_dragon_ball: ドラゴンボール}   # 図・まとめに書く作品名
 
-country_names:             # 図・まとめで使う国名（ISO 2文字 → 日本語）。"NO"（ノルウェー）は引用符が要る
+country_names:             # 図・まとめで使う国名（ISO 2文字 → 日本語）。"NO"（ノルウェー）は引用符が要る。NA（ナミビア）は表を読むとき欠損にしない
   JP: 日本
   KR: 韓国
   TW: 台湾
@@ -142,8 +144,21 @@ country_names:             # 図・まとめで使う国名（ISO 2文字 → �
   AU: オーストラリア
   NZ: ニュージーランド
   NC: ニューカレドニア
+  CN: 中国
+  DZ: アルジェリア
+  IR: イラン
+  KH: カンボジア
+  KZ: カザフスタン
+  LA: ラオス
+  MM: ミャンマー
+  NP: ネパール
+  PR: プエルトリコ
+  SH: セントヘレナ
+  TN: チュニジア
+  NA: ナミビア
 
 figures:                   # v2 の図（reports/figures/v2_*.png）
   q1_share_top_n: 25       # 国別の割合の図に並べる国の数（割合の高い順）
   q1_highlight_regions: [東アジア, 東南アジア]   # 地域×年の図で赤・濃い灰で目立たせる地域
+  q2_label_countries: [JP, US, GB, FR, DE, HK, TW, KR, CN, VN, IN, SA, EG, NG, ZA, BR, MX]   # 地図で名前を書く国
   full_year_weeks: 52      # これより週が少ない年は、軸に週の数を書く（1年分に満たない年）

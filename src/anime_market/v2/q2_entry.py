@@ -81,7 +81,9 @@ class Q2Entry(Analysis):
 
     def name_types(self, table: pd.DataFrame, clusters: pd.Series) -> pd.DataFrame:
         """
-        型ごとの入口の平均の割合を求め、全体の平均に比べて最も多い入口で型に名前を付ける（例「ゲーム型」）。
+        型ごとの入口の平均の割合を求め、型に名前を付ける。全体の平均より設定の倍率（1.1＝1割）以上多い入口を、
+        多い順に並べる（例「アニメ・マンガ型」）。どれも届かなければ最も多い入口だけを使う。
+        同じ名前の型が2つあれば、先頭の入口の割合が低い方に（中）、高い方に（強）を付ける。
 
         入力：table — entry_table() の表、clusters — index が country の型の番号
         出力：列 cluster, type, n_countries, anime, manga, game, goods（型の平均の割合 %）, countries の表
@@ -89,9 +91,20 @@ class Q2Entry(Analysis):
         share = table[self.entries].div(table[self.entries].sum(axis=1), axis=0) * 100
         prof = share.groupby(clusters).mean()
         lift = prof / share.mean()
-        names = lift.idxmax(axis=1).map(lambda e: f"{self.cfg['entry_labels'][e]}型")
-        dup = names.duplicated(keep=False)
-        names[dup] = names[dup] + names[dup].groupby(names[dup]).cumcount().add(1).astype(str)
+        labels = self.cfg["entry_labels"]
+        heads, names = {}, {}
+        for g, row in lift.iterrows():
+            row = row.sort_values(ascending=False)
+            picked = list(row[row >= self.cfg["name_lift"]].index) or [row.index[0]]
+            heads[g] = picked[0]
+            names[g] = "・".join(labels[e] for e in picked) + "型"
+        names = pd.Series(names)
+        for _, same in names.groupby(names):
+            if len(same) == 2:
+                lo, hi = sorted(same.index, key=lambda g: prof.loc[g, heads[g]])
+                names[lo], names[hi] = names[lo] + "（中）", names[hi] + "（強）"
+            elif len(same) > 2:
+                names[same.index] = [f"{n}{i + 1}" for i, n in enumerate(same)]
         members = clusters.groupby(clusters).apply(lambda s: ", ".join(sorted(s.index)))
         out = prof.assign(type=names, n_countries=clusters.value_counts(), countries=members)
         return out.rename_axis("cluster").reset_index()[["cluster", "type", "n_countries", *self.entries, "countries"]]

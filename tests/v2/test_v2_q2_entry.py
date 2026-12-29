@@ -19,7 +19,7 @@ def _config(tmp_path, n_clusters=3):
         "q2_entry:\n  main_set: forms_a\n  check_set: forms_b\n"
         "  entries: {anime: [anime], manga: [manga], game: [game], goods: [card, figure]}\n"
         "  entry_labels: {anime: アニメ, manga: マンガ, game: ゲーム, goods: グッズ}\n"
-        f"  n_boot: 50\n  ci: 0.95\n  k_candidates: [2, 3]\n  n_clusters: {n_clusters}\n", encoding="utf-8")
+        f"  n_boot: 50\n  ci: 0.95\n  k_candidates: [2, 3]\n  n_clusters: {n_clusters}\n  name_lift: 1.1\n", encoding="utf-8")
     return Config(p)
 
 
@@ -74,3 +74,14 @@ def test_same_seed_same_result(tmp_path):
     a = Q2Entry(config=_config(tmp_path), output_dir=tmp_path).compute({"trends": _trends()})
     b = Q2Entry(config=_config(tmp_path), output_dir=tmp_path).compute({"trends": _trends()})
     pd.testing.assert_frame_equal(a["rows"], b["rows"])
+
+
+def test_type_names_join_entries_and_mark_duplicates(tmp_path):
+    q = Q2Entry(config=_config(tmp_path), output_dir=tmp_path)
+    table = pd.DataFrame({"anime": [45, 45, 30, 30, 25], "manga": [45, 45, 30, 30, 25], "game": [5, 5, 10, 10, 10],
+                          "goods": [5, 5, 30, 30, 40]}, index=list("ABCDE"))
+    # A・B はアニメとマンガが平均より多い。C・D と E はどちらもグッズが先頭 → グッズの割合で（中）（強）
+    types = q.name_types(table, pd.Series([1, 1, 2, 2, 3], index=list("ABCDE"))).set_index("cluster")["type"]
+    assert types[1] in {"アニメ・マンガ型", "マンガ・アニメ型"}
+    assert types[2].endswith("（中）") and types[3].endswith("（強）")
+    assert types[2].startswith("グッズ") and types[3].startswith("グッズ")
