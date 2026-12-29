@@ -425,7 +425,88 @@ class Q3CoxFigure(Figure):
         return fig
 
 
+class Q3ReleaseSurvivalFigure(Figure):
+    """
+    Q3 配信の出し方：Top10 に入ってから t 週を超えて残る確率を、毎週配信のアニメ（赤）・一挙配信のアニメ（濃い灰色の破線）・
+    アニメでない作品（灰色）で比べる。
+
+    入力：表 q3_release_km（列 region, group, label, t, surv, lo, hi）
+    出力：reports/figures/v2_q3_release_survival.png（設定の地域を横に並べる）
+    """
+
+    name = "v2_q3_release_survival"
+    tables = {"km": "q3_release_km"}
+    styles = {"other": (MID, "-"), "batch": (DARK, "--"), "weekly": (RED, "-")}  # 群ごとの色と線の種類
+
+    def plot(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
+        """
+        地域ごとに1枚ずつ、群ごとの残る確率の階段の線と区間の帯を描く。
+
+        入力：tables — {"km": 残る確率の表}
+        出力：matplotlib の図
+        """
+        km = tables["km"]
+        regions = self.cfg["q3_km_regions"]
+        fig, axes = plt.subplots(1, len(regions), figsize=(3.2 * len(regions), 3.4), sharey=True)
+        for ax, region in zip(np.atleast_1d(axes), regions, strict=True):
+            for group, (color, ls) in self.styles.items():
+                g = km[(km["region"] == region) & (km["group"] == group)].sort_values("t")
+                if g.empty:
+                    continue
+                ax.fill_between(g["t"], g["lo"] * 100, g["hi"] * 100, step="post", color=color, alpha=0.12, lw=0)
+                ax.step(g["t"], g["surv"] * 100, where="post", color=color, lw=2, ls=ls, label=g["label"].iloc[0])
+            ax.set_title(region, fontsize=11)
+            ax.set_xlabel("Top10 に入ってからの週")
+        np.atleast_1d(axes)[0].set_ylabel("残る確率[%]")
+        np.atleast_1d(axes)[0].legend(frameon=False, fontsize=9)
+        fig.suptitle("毎週配信と一挙配信で Top10 に残る長さは変わるか", x=0.02, y=1.04, ha="left", fontweight="bold",
+                     color=INK)
+        return fig
+
+
+class Q3ReleaseCoxFigure(Figure):
+    """
+    Q3 配信の出し方：地域ごとの、毎週配信・一挙配信のアニメの「抜けやすさ」のハザード比（アニメでない作品＝1、95%区間つき）。
+
+    入力：表 q3_release_cox（列 region, term, hr, hr_lo, hr_hi）
+    出力：reports/figures/v2_q3_release_cox.png（1 より右はアニメでない作品より早く抜ける）
+    """
+
+    name = "v2_q3_release_cox"
+    tables = {"cox": "q3_release_cox"}
+    styles = {"weekly": (RED, "o", "毎週配信のアニメ", -0.15), "batch": (DARK, "s", "一挙配信のアニメ", 0.15)}
+
+    def plot(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
+        """
+        地域ごとに、毎週配信と一挙配信のハザード比を上下に少しずらした点と横線で、対数の目盛りで描く。
+
+        入力：tables — {"cox": ハザード比の表}
+        出力：matplotlib の図
+        """
+        c = tables["cox"]
+        regions = list(dict.fromkeys(c["region"]))[::-1]
+        pos = {r: i for i, r in enumerate(regions)}
+        fig, ax = plt.subplots(figsize=(7, 0.45 * len(regions) + 1.4))
+        for term, (color, marker, label, dy) in self.styles.items():
+            g = c[c["term"] == term]
+            y = g["region"].map(pos) + dy
+            ax.hlines(y, g["hr_lo"], g["hr_hi"], color=color, lw=1.5, alpha=0.5)
+            ax.scatter(g["hr"], y, color=color, marker=marker, s=26, zorder=3, label=label)
+        ax.axvline(1, color=AXIS, lw=0.8)
+        ax.set_xscale("log")
+        ticks = [0.5, 1, 2, 4]
+        ax.set_xticks(ticks, [str(t) for t in ticks])
+        ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())  # 対数の目盛りの補助の数字を出さない
+        ax.set_yticks(range(len(regions)), regions)
+        ax.tick_params(axis="y", length=0)
+        ax.set_xlabel("ハザード比（左 長く残る　右 早く抜ける）")
+        ax.set_title("配信の出し方ごとの Top10 からの抜けやすさ（アニメでない作品＝1）")
+        ax.legend(frameon=False, fontsize=9, loc="lower right")
+        return fig
+
+
 if __name__ == "__main__":
     for figure in (Q1ShareFigure(), Q1RegionYearFigure(), Q2MapFigure(), Q2DendrogramFigure(),
-                   Q3TheatricalFigure(), Q3PermutationFigure(), Q3SurvivalFigure(), Q3CoxFigure()):
+                   Q3TheatricalFigure(), Q3PermutationFigure(), Q3SurvivalFigure(), Q3CoxFigure(),
+                   Q3ReleaseSurvivalFigure(), Q3ReleaseCoxFigure()):
         print(f"written: {figure.run()}")  # コマンドとして実行したときの表示だけ

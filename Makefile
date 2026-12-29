@@ -39,6 +39,7 @@ v2:         ## v2：Q1〜Q3 の表 → 図 → findings_v2.md（data/raw・data/
 	$(PY) -m anime_market.v2.q2_entry
 	$(PY) -m anime_market.v2.q3_theatrical
 	$(PY) -m anime_market.v2.q3_streaming
+	$(PY) -m anime_market.v2.q3_release
 	$(PY) -m anime_market.v2.figures
 	$(PY) -m anime_market.v2.findings
 
