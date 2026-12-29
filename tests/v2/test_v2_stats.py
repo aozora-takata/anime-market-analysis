@@ -1,8 +1,16 @@
-"""ブロック・ブートストラップが、答えの分かっている系列で正しく動くか。"""
+"""統計の部品（ブートストラップ・回帰・コレスポンデンス分析・ウォード法）が、答えの分かっている例で正しく動くか。"""
 import numpy as np
+import pandas as pd
 import pytest
+from scipy import stats
 
-from anime_market.v2.stats import BlockBootstrap
+from anime_market.v2.stats import (
+    BlockBootstrap,
+    CorrespondenceAnalysis,
+    WardClustering,
+    adjusted_rand,
+    cluster_jaccard,
+)
 
 
 def _bb(block_len, seed=0, n_boot=2000):
@@ -95,3 +103,51 @@ def test_quasi_binomial_interval_has_nominal_coverage():
         r = QuasiBinomialLogit(ci=0.95).fit(k, n, x).set_index("term").loc["x"]
         hits += r["or_lo"] < np.exp(0.8) < r["or_hi"]
     assert hits >= 88
+
+
+# --- コレスポンデンス分析・ウォード法・型の一致 ---
+
+
+def _ca_table():
+    return pd.DataFrame({"a": [10, 20, 5, 1], "b": [5, 10, 5, 8], "c": [1, 2, 10, 3]}, index=["P", "Q", "R", "S"])
+
+
+def test_ca_inertia_equals_chi2_over_n():
+    t = _ca_table()
+    ca = CorrespondenceAnalysis().fit(t)
+    chi2 = stats.chi2_contingency(t.to_numpy(), correction=False)[0]
+    assert ca.eigenvalues.sum() == pytest.approx(chi2 / t.to_numpy().sum())
+    assert ca.inertia_share.sum() == pytest.approx(1.0)
+    assert len(ca.eigenvalues) == 2  # min(行, 列) - 1
+
+
+def test_ca_same_profile_same_point():
+    ca = CorrespondenceAnalysis().fit(_ca_table())  # P と Q は割合が同じ（Q＝P×2）
+    assert ca.row_coords.loc["P"].to_numpy() == pytest.approx(ca.row_coords.loc["Q"].to_numpy())
+
+
+def test_ca_transition_formula():
+    # 行の点＝行の割合 × 列の標準座標（行と列を同じ平面に置ける理由）
+    t = _ca_table()
+    ca = CorrespondenceAnalysis().fit(t)
+    profiles = t.div(t.sum(axis=1), axis=0).to_numpy()
+    std_cols = ca.col_coords.to_numpy() / np.sqrt(ca.eigenvalues)
+    assert profiles @ std_cols == pytest.approx(ca.row_coords.to_numpy())
+
+
+def test_ward_splits_separated_groups():
+    x = pd.DataFrame({"d1": [0, 0.1, 5, 5.1, 10, 10.1], "d2": [0, 0.1, 0, 0.1, 0, 0.1]}, index=list("ABCDEF"))
+    labels = WardClustering().fit(x).cut(3)
+    assert adjusted_rand(labels.to_numpy(), np.array([0, 0, 1, 1, 2, 2])) == pytest.approx(1.0)
+
+
+def test_adjusted_rand_known_value():
+    assert adjusted_rand(np.array([0, 0, 1, 1]), np.array([1, 1, 0, 0])) == pytest.approx(1.0)
+    assert adjusted_rand(np.array([0, 0, 0, 1, 1, 1]), np.array([0, 0, 1, 1, 2, 2])) == pytest.approx(0.8 / 3.3)
+
+
+def test_cluster_jaccard():
+    a = np.array([0, 0, 1, 1])
+    assert cluster_jaccard(a, np.array([5, 5, 7, 7])).tolist() == [1.0, 1.0]
+    # 型0 {0,1} は {0,1,2} と重なり 2/3、型1 {2,3} は {3} と 1/2・{0,1,2} と 1/4 → 1/2
+    assert cluster_jaccard(a, np.array([0, 0, 0, 1])) == pytest.approx([2 / 3, 1 / 2])
