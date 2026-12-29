@@ -33,6 +33,20 @@ q1_anime_share:            # #2 Q1 どの国で、日本のアニメはよく見
     internet_10pt: {column: internet_pct, transform: none, scale: 10, label: ネット利用率が10ポイント高い}
     age_0_14_10pt: {column: age_0_14_pct, transform: none, scale: 10, label: 0〜14歳の割合が10ポイント高い}
 
+q2_entry:                  # #3 Q2 国によって、作品の入口（アニメ・マンガ・ゲーム・グッズ）は違うか（Google トレンド）
+  main_set: forms_one_piece      # 地図と型を作る作品（国が多い）
+  check_set: forms_dragon_ball   # 同じ手順で型がそろうかを確かめる作品
+  entries:                 # 入口 → 足し合わせる検索の語（グッズ＝カード＋フィギュア）
+    anime: [anime]
+    manga: [manga]
+    game: [game]
+    goods: [card, figure]
+  entry_labels: {anime: アニメ, manga: マンガ, game: ゲーム, goods: グッズ}
+  n_boot: 1000             # 15回の取得を引き直す回数
+  ci: 0.95                 # 区間の幅
+  k_candidates: [2, 3, 4, 5, 6]   # 型の数の候補（それぞれの安定性を表に出す）
+  n_clusters: 3            # 型の数（樹形図と安定性を見て決める。ユーザーの確認待ち）
+
 country_names:             # 図・まとめで使う国名（ISO 2文字 → 日本語）。"NO"（ノルウェー）は引用符が要る
   JP: 日本
   KR: 韓国
