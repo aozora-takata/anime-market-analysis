@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import ClassVar
 
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -284,6 +285,143 @@ class Q2DendrogramFigure(Figure):
         return fig
 
 
+class Q3TheatricalFigure(Figure):
+    """
+    Q3：劇場公開の前後で、公開した国の検索が対照の国よりどれだけ上がったか（週ごと、95%区間つき）。
+
+    入力：表 q3_theatrical_weekly（列 e, pct, pct_lo, pct_hi）、q3_theatrical_bins（列 film, n_events）
+    出力：reports/figures/v2_q3_theatrical.png
+    """
+
+    name = "v2_q3_theatrical"
+    tables = {"weekly": "q3_theatrical_weekly", "bins": "q3_theatrical_bins"}
+
+    def plot(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
+        """
+        週ごとの効果を赤い線、区間を薄い帯で描き、公開の週に縦線を引く。
+
+        入力：tables — {"weekly": 週ごとの効果, "bins": 区切りごとの効果（公開の数に使う）}
+        出力：matplotlib の図
+        """
+        w = tables["weekly"].sort_values("e")
+        n = int(tables["bins"].query("film == 'all'")["n_events"].iloc[0])
+        fig, ax = plt.subplots(figsize=(7.5, 4))
+        ax.fill_between(w["e"], w["pct_lo"], w["pct_hi"], color=LIGHT, lw=0)
+        ax.plot(w["e"], w["pct"], color=RED, lw=2, marker="o", ms=3)
+        ax.axhline(0, color=AXIS, lw=0.8)
+        ax.axvline(0, color=SUB, lw=0.8, ls="--")
+        ax.text(0.3, ax.get_ylim()[1] * 0.92, "公開の週", fontsize=9, color=SUB)
+        ax.set_xlabel("公開からの週")
+        ax.set_ylabel("対照の国との差[%]")
+        ax.set_title(f"劇場公開の前後の検索（3作品 {n}か国の公開）")
+        return fig
+
+
+class Q3PermutationFigure(Figure):
+    """
+    Q3：公開日を国のあいだで入れ替えたときの効果（公開〜3週）の分布と、実際の効果。
+
+    入力：表 q3_theatrical_perm（列 window, coef）、q3_theatrical_bins（列 film, window, coef）
+    出力：reports/figures/v2_q3_permutation.png
+    """
+
+    name = "v2_q3_permutation"
+    tables = {"perm": "q3_theatrical_perm", "bins": "q3_theatrical_bins"}
+
+    def plot(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
+        """
+        入れ替えた効果を灰色のヒストグラム、実際の効果を赤い縦線で描く（どちらも % に直す）。
+
+        入力：tables — {"perm": 並べ替えた効果, "bins": 区切りごとの効果}
+        出力：matplotlib の図
+        """
+        window = self.cfg["q3_perm_window"]
+        p, b = tables["perm"], tables["bins"]
+        perm = np.expm1(p.loc[p["window"] == window, "coef"]) * 100
+        obs = b[(b["film"] == "all") & (b["window"] == window)]
+        obs_pct = float(obs["pct"].iloc[0])
+        hits = int((perm >= obs_pct).sum())
+        fig, ax = plt.subplots(figsize=(7, 3.6))
+        ax.hist(perm, bins=40, color=MID)
+        ax.axvline(obs_pct, color=RED, lw=2)
+        ax.text(obs_pct, ax.get_ylim()[1] * 0.9, f" 実際 +{obs_pct:.0f}%", color=RED, fontsize=10)
+        ax.set_xlabel("公開日を入れ替えたときの効果（公開から0〜3週）[%]")
+        ax.set_ylabel("回数")
+        ax.set_title(f"公開日をでたらめに入れ替えた{len(perm)}回のうち 実際を超えたのは{hits}回")
+        return fig
+
+
+class Q3SurvivalFigure(Figure):
+    """
+    Q3：Top10 に入ってから t 週を超えて残る確率（カプラン・マイヤー法）。アニメは赤、アニメでない作品は灰色。
+
+    入力：表 q3_streaming_km（列 region, is_anime, t, surv, lo, hi）
+    出力：reports/figures/v2_q3_survival.png（設定の地域を横に並べる）
+    """
+
+    name = "v2_q3_survival"
+    tables = {"km": "q3_streaming_km"}
+
+    def plot(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
+        """
+        地域ごとに1枚ずつ、残る確率の階段の線と区間の帯を描く。
+
+        入力：tables — {"km": 残る確率の表}
+        出力：matplotlib の図
+        """
+        km = tables["km"]
+        regions = self.cfg["q3_km_regions"]
+        fig, axes = plt.subplots(1, len(regions), figsize=(3.2 * len(regions), 3.4), sharey=True)
+        for ax, region in zip(np.atleast_1d(axes), regions, strict=True):
+            for anime, color, label in [(False, MID, "アニメでない作品"), (True, RED, "アニメ")]:
+                g = km[(km["region"] == region) & (km["is_anime"] == anime)].sort_values("t")
+                ax.fill_between(g["t"], g["lo"] * 100, g["hi"] * 100, step="post", color=color, alpha=0.15, lw=0)
+                ax.step(g["t"], g["surv"] * 100, where="post", color=color, lw=2, label=label)
+            ax.set_title(region, fontsize=11)
+            ax.set_xlabel("Top10 に入ってからの週")
+        np.atleast_1d(axes)[0].set_ylabel("残る確率[%]")
+        np.atleast_1d(axes)[0].legend(frameon=False, fontsize=9)
+        fig.suptitle("アニメは Top10 に長く残るか", x=0.02, y=1.04, ha="left", fontweight="bold", color=INK)
+        return fig
+
+
+class Q3CoxFigure(Figure):
+    """
+    Q3：地域ごとの、アニメの「抜けやすさ」のハザード比（Cox モデル、95%区間つき）。
+
+    入力：表 q3_streaming_cox（列 region, hr, hr_lo, hr_hi）
+    出力：reports/figures/v2_q3_cox.png（1 より右はアニメの方が早く抜ける）
+    """
+
+    name = "v2_q3_cox"
+    tables = {"cox": "q3_streaming_cox"}
+
+    def plot(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
+        """
+        地域ごとのハザード比を点と横線で、対数の目盛りで描く。全体は赤。
+
+        入力：tables — {"cox": ハザード比の表}
+        出力：matplotlib の図
+        """
+        c = tables["cox"].iloc[::-1].reset_index(drop=True)
+        y = np.arange(len(c))
+        fig, ax = plt.subplots(figsize=(7, 0.4 * len(c) + 1.4))
+        ax.hlines(y, c["hr_lo"], c["hr_hi"], color=LIGHT, lw=3)
+        colors = [RED if r == "全体" else DARK for r in c["region"]]
+        ax.scatter(c["hr"], y, color=colors, s=26, zorder=3)
+        ax.axvline(1, color=AXIS, lw=0.8)
+        ax.set_xscale("log")
+        ticks = [0.5, 1, 2, 4]
+        ax.set_xticks(ticks, [str(t) for t in ticks])
+        ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())  # 対数の目盛りの補助の数字を出さない
+        ax.set_yticks(y, c["region"])
+        ax.tick_params(axis="y", length=0)
+        ax.set_xlabel("ハザード比（左 アニメの方が長く残る　右 アニメの方が早く抜ける）")
+        ax.set_title("アニメの Top10 からの抜けやすさ（アニメでない作品＝1）")
+        return fig
+
+
 if __name__ == "__main__":
-    for figure in (Q1ShareFigure(), Q1RegionYearFigure(), Q2MapFigure(), Q2DendrogramFigure()):
+    for figure in (Q1ShareFigure(), Q1RegionYearFigure(), Q2MapFigure(), Q2DendrogramFigure(),
+                   Q3TheatricalFigure(), Q3PermutationFigure(), Q3SurvivalFigure(), Q3CoxFigure()):
         print(f"written: {figure.run()}")  # コマンドとして実行したときの表示だけ

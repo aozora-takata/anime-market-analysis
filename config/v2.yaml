@@ -177,4 +177,6 @@ figures:                   # v2 の図（reports/figures/v2_*.png）
   q1_share_top_n: 25       # 国別の割合の図に並べる国の数（割合の高い順）
   q1_highlight_regions: [東アジア, 東南アジア]   # 地域×年の図で赤・濃い灰で目立たせる地域
   q2_label_countries: [JP, US, GB, FR, DE, HK, TW, KR, CN, VN, IN, SA, EG, NG, ZA, BR, MX]   # 地図で名前を書く国
+  q3_perm_window: w0_3      # 並べ替え検定の図に使う区切り
+  q3_km_regions: [全体, 東アジア, 欧州]   # 残る確率の図に並べる地域
   full_year_weeks: 52      # これより週が少ない年は、軸に週の数を書く（1年分に満たない年）
