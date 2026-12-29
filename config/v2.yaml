@@ -11,6 +11,8 @@ netflix_labels:            # #1 Netflix Top10 の作品に「アニメか」の�
     弱い: anime_review_weak  # 2026-12-25 決定：弱いもすべて確かめる（新しい作品ほど登録者が少なく弱くなるため）
   review_encodings: [utf-8-sig, cp932, mac_roman]   # 確認用の表を読むときに試す文字コード（Excel で保存すると変わるため）
   review_key: [mal_id, slots, n_countries, netflix_first_year, category]   # 作品名が文字化けしても行を戻せる、数字の列の組
+  overrides:               # 確認のあとで分かったことによる上書き（作品名 → 判定と理由）
+    Viral Hit: {is_anime: false, reason: "Top10 の64件のうち63件が2026年の実写版（全話一括）。アニメ版は2024-07の日本1件だけ（2026-12-29 決定、#13）"}
 
 q1_anime_share:            # #2 Q1 どの国で、日本のアニメはよく見られているか（Netflix Top10）
   category: TV             # 数える枠（映画の枠はアニメが 0.2% しかないので外す）

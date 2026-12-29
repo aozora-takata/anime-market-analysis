@@ -108,3 +108,26 @@ def test_twins_with_conflicting_decisions_stop(tmp_path):
     strong = pd.DataFrame([{**row, "decision": "TRUE"}, {**row, "decision": "FALSE"}])
     with pytest.raises(ValueError, match="判定が食い違って"):
         b.compute({"anime_review": strong, "anime_review_weak": _weak("FALSE"), "candidates": _twins()})
+
+
+def _config_with_override(tmp_path, title):
+    p = tmp_path / "v2.yaml"
+    p.write_text(_config(tmp_path).path.read_text(encoding="utf-8")
+                 + f"  overrides:\n    {title}: {{is_anime: false, reason: 実写版が中心}}\n", encoding="utf-8")
+    return Config(p)
+
+
+def test_override_changes_label_with_reason(tmp_path):
+    b = AnimeLabelBuilder(config=_config_with_override(tmp_path, "Pokémon Concierge"), output_dir=tmp_path)
+    review = _candidates().iloc[:2].assign(decision=["TRUE", "FALSE"])
+    review = review.assign(netflix_first_year=review["first_week"].str[:4], mal_id=["1", "2"])
+    out = b.compute({"anime_review": review.astype(str), "anime_review_weak": _weak("TRUE"),
+                     "candidates": _candidates()})["anime_labels"].set_index("show_title")
+    assert not bool(out.loc["Pokémon Concierge", "is_anime"]) and out.loc["Pokémon Concierge", "override"] == "実写版が中心"
+    assert out.loc["Yomi no Tsugai", "override"] == ""
+
+
+def test_override_of_unknown_title_stops(tmp_path):
+    b = AnimeLabelBuilder(config=_config_with_override(tmp_path, "No Such Show"), output_dir=tmp_path)
+    with pytest.raises(ValueError):
+        b.apply_overrides(pd.DataFrame({"show_title": ["A"], "is_anime": [True], "mal_id": [1], "strength": ["強い"]}))

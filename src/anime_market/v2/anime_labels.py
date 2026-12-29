@@ -140,7 +140,23 @@ class AnimeLabelBuilder(Analysis):
                 raise ValueError(f"{name}：確認用の表と元の表で、合わない行があります（行を足したり消したりしていないか確かめる）")
             parts.append(merged[["show_title", "is_anime", "mal_id"]].assign(strength=strength))
         out = pd.concat(parts, ignore_index=True).astype({"is_anime": bool})
-        return {"anime_labels": out.sort_values("show_title").reset_index(drop=True)}
+        return {"anime_labels": self.apply_overrides(out).sort_values("show_title").reset_index(drop=True)}
+
+    def apply_overrides(self, labels: pd.DataFrame) -> pd.DataFrame:
+        """
+        設定の overrides に書いた作品の判定を、理由つきで上書きする（確認のあとで分かったことを、確認用の表に触らずに直すため）。
+
+        入力：labels — 列 show_title, is_anime, mal_id, strength の表
+        出力：列 override（上書きの理由。上書きしない行は空）を足した表。設定の作品がラベル表に無ければ ValueError
+        """
+        out = labels.assign(override="")
+        for title, spec in self.config.section("netflix_labels").get("overrides", {}).items():
+            hit = out["show_title"] == title
+            if not hit.any():
+                raise ValueError(f"上書きする作品 {title} がラベル表にありません")
+            out.loc[hit, "is_anime"] = bool(spec["is_anime"])
+            out.loc[hit, "override"] = spec["reason"]
+        return out
 
 if __name__ == "__main__":
     for path in AnimeLabelBuilder().run().values():
