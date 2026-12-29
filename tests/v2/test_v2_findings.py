@@ -77,8 +77,8 @@ def test_q2_section_has_numbers_from_tables(tmp_path):
 
 def test_q3_section_has_numbers_from_tables(tmp_path):
     text = FindingsV2(config=_config(tmp_path)).q3(_tables())
-    assert "| 0〜3週 | +71%（+44〜+103%） | 0.001 | +71%（+44〜+103%） |" in text
-    assert "2回のうち、公開〜3週の効果が実際（+71%）以上になったのは1回" in text
+    assert "| 0〜3週 | +71%（+44〜+103%） | +71%（+44〜+103%） |" in text  # 表には並べ替え検定を入れない
+    assert "参考（主張には使わない）" in text and "2回のうち公開〜3週の効果が実際以上になったのは1回" in text
     assert "いちばん高いのは公開から0週目（+141%）" in text and "前の週にもすでに +37%" in text
     assert "ハザード比 1.32（1.11〜1.57、p = 0.002）" in text
     assert "| 北米 | 13 | 0.0% | 10.2% | —（滞在が少ない） | — |" in text

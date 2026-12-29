@@ -194,17 +194,18 @@ class FindingsV2:
              f"劇場版{len(films)}作品の、国ごとにずれた公開（{n_events}か国の公開。日本・韓国・中国は除く）。"
              f"公開した国の検索を、同じ週にまだ公開していない国と比べた（差の差を、国と週の効果を入れた重回帰で求めた）。"
              f"基準は公開前{cfg['pre']}週の平均。区間は国ごとのクラスター頑健標準誤差。", "",
-             "| 公開からの週 | 3作品まとめて | 並べ替え検定の p 値 | " + " | ".join(cfg["films"][f] for f in films) + " |",
-             "|---|---|---|" + "---|" * len(films)]
+             "| 公開からの週 | 3作品まとめて | " + " | ".join(cfg["films"][f] for f in films) + " |",
+             "|---|---|" + "---|" * len(films)]
         for w, (a, b) in cfg["windows"].items():
             per = [ci(next(bins[(bins["film"] == f) & (bins["window"] == w)].itertuples())) for f in films]
             r = next(allb.loc[[w]].itertuples())
-            L.append(f"| {a}〜{b}週 | {ci(r)} | {p_text(r.p_perm)} | " + " | ".join(per) + " |")
-        L += ["", f"- 公開日を国のあいだででたらめに入れ替えた{n_perm}回のうち、公開〜{cfg['windows'][first][1]}週の効果が"
-              f"実際（{allb.loc[first, 'pct']:+.0f}%）以上になったのは{hits}回",
-              f"- 週ごとに見ると、いちばん高いのは公開から{peak}週目（{weekly.loc[peak, 'pct']:+.0f}%）。"
+            L.append(f"| {a}〜{b}週 | {ci(r)} | " + " | ".join(per) + " |")
+        L += ["", f"- 週ごとに見ると、いちばん高いのは公開から{peak}週目（{weekly.loc[peak, 'pct']:+.0f}%）。"
               f"公開の前の週にもすでに {weekly.loc[-1, 'pct']:+.0f}%（{weekly.loc[-1, 'pct_lo']:+.0f}〜"
-              f"{weekly.loc[-1, 'pct_hi']:+.0f}%）上がっている", ""]
+              f"{weekly.loc[-1, 'pct_hi']:+.0f}%）上がっている",
+              f"- 参考（主張には使わない）：公開日を国のあいだで入れ替える並べ替え検定では、{n_perm}回のうち"
+              f"公開〜{cfg['windows'][first][1]}週の効果が実際以上になったのは{hits}回"
+              f"（片側 p {p_text(allb.loc[first, 'p_perm'], eq=True)}）", ""]
 
         summ = t["q3_summary"].set_index(["region", "is_anime"])
         cox = t["q3_cox"].set_index("region")
