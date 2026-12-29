@@ -2,7 +2,15 @@
 import pandas as pd
 import pytest
 
-from anime_market.v2.loaders import AnimeLabelsLoader, MalAnimeLoader, NetflixTop10Loader, TrendsShiftLoader, WdiLoader
+from anime_market.v2.loaders import (
+    AnimeLabelsLoader,
+    MalAnimeLoader,
+    NetflixTop10Loader,
+    ReleaseDateLoader,
+    TrendsShiftLoader,
+    TrendsWeeklyLoader,
+    WdiLoader,
+)
 
 
 def _netflix_tsv(path):
@@ -70,3 +78,21 @@ def test_trends_shift_loader_keeps_blank_as_nan(tmp_path):
     df = TrendsShiftLoader(p).load()
     assert list(df.columns) == ["set", "window", "country", "term", "value"]
     assert df["value"].isna().sum() == 1  # 空欄（データ不足）は 0 にしない
+
+
+def test_release_date_loader_drops_gross(tmp_path):
+    p = tmp_path / "boxoffice.csv"
+    p.write_text("film,market,release,opening,gross,country\n"
+                 "one_piece,France,2022-08-10,100,999,FR\none_piece,France 2,2022-08-03,1,2,FR\n"
+                 "one_piece,Namibia,2022-09-01,1,2,NA\none_piece,Unknown,,1,2,XX\n", encoding="utf-8")
+    df = ReleaseDateLoader(p).load()
+    assert list(df.columns) == ["film", "country", "release"]  # 興収の列は出さない
+    assert df.set_index("country").loc["FR", "release"] == pd.Timestamp("2022-08-03")  # 早い方
+    assert "NA" in df["country"].tolist() and "XX" not in df["country"].tolist()
+
+
+def test_trends_weekly_loader(tmp_path):
+    p = tmp_path / "trends_weekly.csv"
+    p.write_text("film,country,week,value\none_piece,NA,2022-01-02,5\n", encoding="utf-8")
+    df = TrendsWeeklyLoader(p).load()
+    assert df["country"].iloc[0] == "NA" and df["week"].dtype.kind == "M"

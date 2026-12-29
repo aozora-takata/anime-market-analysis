@@ -2,7 +2,7 @@
 import pandas as pd
 
 from anime_market.v2.base import Config
-from anime_market.v2.findings import FindingsV2
+from anime_market.v2.findings import FindingsV2, p_text, signed
 
 
 def _config(tmp_path):
@@ -11,7 +11,9 @@ def _config(tmp_path):
                  "q1_anime_share: {block_weeks: 13, n_boot: 2000}\n"
                  "q2_entry: {main_set: forms_a, check_set: forms_b, n_clusters: 2, n_boot: 1000,\n"
                  "  set_labels: {forms_a: 作品A, forms_b: 作品B},\n"
-                 "  entry_labels: {anime: アニメ, manga: マンガ, game: ゲーム, goods: グッズ}}\n", encoding="utf-8")
+                 "  entry_labels: {anime: アニメ, manga: マンガ, game: ゲーム, goods: グッズ}}\n"
+                 "q3_theatrical: {films: {f1: 作品1}, pre: 12, windows: {w0_3: [0, 3], w4_12: [4, 12]}}\n",
+                 encoding="utf-8")
     return Config(p)
 
 
@@ -32,7 +34,19 @@ def _tables():
           "q2_check": pd.DataFrame({"set": ["forms_b"], "n_countries": [54], "ari": [0.785]}),
           "q2_table": pd.DataFrame({"anime": [45, 45, 30], "manga": [45, 45, 30], "game": [5, 5, 5],
                                     "goods": [5, 5, 35]})}
-    return {"share": share, "region_year": region_year, "regression": regression, **q2}
+    q3 = {"q3_bins": pd.DataFrame({"film": ["all", "all", "f1", "f1"], "window": ["w0_3", "w4_12"] * 2,
+                                   "coef": [0.54, 0.05, 0.54, 0.05], "pct": [71.4, 4.7, 71.4, 4.7],
+                                   "pct_lo": [44.5, -7.4, 44.5, -7.4], "pct_hi": [103.4, 18.5, 103.4, 18.5],
+                                   "p_perm": [0.001, 0.231, None, None], "n_events": [53, 53, 53, 53]}),
+          "q3_weekly": pd.DataFrame({"film": ["f1"] * 3, "e": [-1, 0, 1], "pct": [37.1, 141.1, 112.5],
+                                     "pct_lo": [16.3, 92.3, 69.2], "pct_hi": [61.6, 202.4, 166.8]}),
+          "q3_perm": pd.DataFrame({"draw": [0, 1, 0, 1], "window": ["w0_3", "w0_3", "w4_12", "w4_12"],
+                                   "coef": [0.1, 0.6, 0.0, 0.1]}),
+          "q3_summary": pd.DataFrame({"region": ["全体", "全体", "北米", "北米"], "is_anime": [True, False, True, False],
+                                      "n_spells": [2740, 77452, 13, 2020], "surv_4": [0.145, 0.162, 0.0, 0.102]}),
+          "q3_cox": pd.DataFrame({"region": ["全体"], "hr": [1.321], "hr_lo": [1.107], "hr_hi": [1.575], "p": [0.002],
+                                  "n_spells": [80192], "n_anime": [2740]})}
+    return {"share": share, "region_year": region_year, "regression": regression, **q2, **q3}
 
 
 def test_q1_section_has_numbers_from_tables(tmp_path):
@@ -58,3 +72,20 @@ def test_q2_section_has_numbers_from_tables(tmp_path):
     assert "| マンガ・アニメ型 | 2 | 45.0% | 45.0% | 5.0% | 5.0% | 0.96 | ベトナム、米国 |" in text
     assert "作品Bで同じ手順を回すと" in text and "型の一致は 0.79" in text
     assert "中央値 1.00（0.47〜1.00）" in text
+
+
+
+def test_q3_section_has_numbers_from_tables(tmp_path):
+    text = FindingsV2(config=_config(tmp_path)).q3(_tables())
+    assert "| 0〜3週 | +71%（+44〜+103%） | +71%（+44〜+103%） |" in text  # 作品ごと → まとめた値（参考）
+    assert "（参考）3作品まとめて" in text and "作品1に引っぱられる" in text
+    assert "参考（主張には使わない）" in text and "2回のうち公開〜3週の効果が実際以上になったのは1回" in text
+    assert "作品1：いちばん高いのは公開から0週目（+141%）。公開の前の週は +37%（+16〜+62%）" in text
+    assert "ハザード比 1.32（1.11〜1.57、p = 0.002）" in text
+    assert "| 北米 | 13 | 0.0% | 10.2% | —（滞在が少ない） | — |" in text
+
+
+
+def test_signed_and_p_text():
+    assert signed(-0.3) == "±0" and signed(71.4) == "+71" and signed(-4.2) == "-4"
+    assert p_text(0.0004) == "< 0.001" and p_text(0.012) == "0.012" and p_text(0.012, eq=True) == "= 0.012"

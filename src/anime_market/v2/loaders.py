@@ -228,3 +228,63 @@ class TrendsShiftLoader(Loader):
         出力：列 set, window, country, term, value の表
         """
         return pd.read_csv(self.path, keep_default_na=False, na_values=[""])
+
+
+class TrendsWeeklyLoader(Loader):
+    """
+    劇場版3作品の、国ごと・週ごとの Google 検索を読む。
+
+    入力：path — data/processed/trends_weekly.csv の場所
+    出力：列 film, country, week（日付）, value の表
+    """
+
+    columns = ("film", "country", "week", "value")
+
+    def __init__(self, path: Path = paths.TRENDS_WEEKLY_CSV) -> None:
+        """
+        読むファイルを決める。
+
+        入力：path — trends_weekly.csv の場所
+        出力：なし
+        """
+        super().__init__(path)
+
+    def read(self) -> pd.DataFrame:
+        """
+        CSV を読み、週を日付にする。"NA"（ナミビア）は欠損と読まない。
+
+        入力：なし
+        出力：列 film, country, week, value の表
+        """
+        return pd.read_csv(self.path, keep_default_na=False, na_values=[""], parse_dates=["week"])
+
+
+class ReleaseDateLoader(Loader):
+    """
+    劇場版の国ごとの公開日だけを読む。興収の値（Box Office Mojo）は読み込んだ直後に捨て、外に出さない。
+
+    入力：path — data/processed/boxoffice.csv の場所
+    出力：列 film, country, release（日付）の表（作品 × 国 で1行。公開日の無い行は除く）
+    """
+
+    columns = ("film", "country", "release")
+
+    def __init__(self, path: Path = paths.RELEASES_CSV) -> None:
+        """
+        読むファイルを決める。
+
+        入力：path — boxoffice.csv の場所
+        出力：なし
+        """
+        super().__init__(path)
+
+    def read(self) -> pd.DataFrame:
+        """
+        公開日の列だけを読み、作品 × 国 ごとに最も早い公開日を残す。
+
+        入力：なし
+        出力：列 film, country, release の表
+        """
+        d = pd.read_csv(self.path, usecols=["film", "country", "release"], keep_default_na=False, na_values=[""],
+                        parse_dates=["release"]).dropna()
+        return d.sort_values("release").drop_duplicates(["film", "country"]).sort_values(["film", "country"])

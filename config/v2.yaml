@@ -49,6 +49,22 @@ q2_entry:                  # #3 Q2 国によって、作品の入口（アニメ
   name_lift: 1.15          # 型の名前に入れる入口：全体の平均より15%以上多い入口（多い順に並べる）。1.1 だとゲーム（1.12倍）がぎりぎり入るので 1.15（2026-12-29 決定）
   set_labels: {forms_one_piece: ONE PIECE, forms_dragon_ball: ドラゴンボール}   # 図・まとめに書く作品名
 
+q3_theatrical:             # #5 Q3 劇場公開は、検索をどれだけ・いつまで動かすか（国ごとに公開日がずれることを使う）
+  films: {one_piece: ONE PIECE FILM RED, dragon_ball: ドラゴンボール超 スーパーヒーロー, slam_dunk: THE FIRST SLAM DUNK}
+  pre: 12                  # 公開前の基準の週の数（この平均を0とする）
+  post: 26                 # 公開後に見る週の数
+  windows: {w0_3: [0, 3], w4_12: [4, 12], w13_26: [13, 26]}   # 効果をまとめる区切り（v1 と同じ）
+  weekly_ref: [-12, -5]    # 週ごとの効果の基準の週（公開前4週から動き出していないかを見るため、直前4週は基準に入れない）
+  exclude: [JP, KR, CN]    # 本国と、Google が主でない国
+  n_perm: 1000             # 公開日を国のあいだで入れ替える回数（並べ替え検定）
+  ci: 0.95
+
+q3_streaming:              # #5 Q3 アニメは、ほかの番組より Netflix の Top10 に長く残るか（生存時間解析）
+  category: TV             # 数える枠
+  km_max_weeks: 20         # 残る確率の曲線を出す週の上限
+  cox_min_spells: 20       # Cox モデルを当てる地域の条件：アニメとアニメでない作品の滞在がそれぞれこの数以上
+  ci: 0.95
+
 country_names:             # 図・まとめで使う国名（ISO 2文字 → 日本語）。"NO"（ノルウェー）は引用符が要る。NA（ナミビア）は表を読むとき欠損にしない
   JP: 日本
   KR: 韓国
@@ -161,4 +177,6 @@ figures:                   # v2 の図（reports/figures/v2_*.png）
   q1_share_top_n: 25       # 国別の割合の図に並べる国の数（割合の高い順）
   q1_highlight_regions: [東アジア, 東南アジア]   # 地域×年の図で赤・濃い灰で目立たせる地域
   q2_label_countries: [JP, US, GB, FR, DE, HK, TW, KR, CN, VN, IN, SA, EG, NG, ZA, BR, MX]   # 地図で名前を書く国
+  q3_perm_window: w0_3      # 並べ替え検定の図に使う区切り
+  q3_km_regions: [全体, 東アジア, 欧州]   # 残る確率の図に並べる地域
   full_year_weeks: 52      # これより週が少ない年は、軸に週の数を書く（1年分に満たない年）

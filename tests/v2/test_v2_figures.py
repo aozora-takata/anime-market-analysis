@@ -1,10 +1,20 @@
 """v2 の図が、結果の表から正しく描けるか（数字を計算し直さないか）。"""
 import matplotlib.text
+import numpy as np
 import pandas as pd
 import pytest
 
 from anime_market.v2.base import Config
-from anime_market.v2.figures import Q1RegionYearFigure, Q1ShareFigure, Q2DendrogramFigure, Q2MapFigure
+from anime_market.v2.figures import (
+    Q1RegionYearFigure,
+    Q1ShareFigure,
+    Q2DendrogramFigure,
+    Q2MapFigure,
+    Q3CoxFigure,
+    Q3PermutationFigure,
+    Q3SurvivalFigure,
+    Q3TheatricalFigure,
+)
 from anime_market.v2.stats import WardClustering
 
 
@@ -99,3 +109,27 @@ def test_load_keeps_namibia(tmp_path):
     f = Q2DendrogramFigure(config=_q2_config(tmp_path), table_dir=tmp_path, output_dir=tmp_path)
     f.tables = {"rows": "q2_entry_rows"}
     assert "NA" in f.load()["rows"]["country"].tolist()  # ナミビアを欠損と読まない
+
+
+
+def _q3_tables():
+    e = list(range(-4, 5))
+    weekly = pd.DataFrame({"film": "f1", "e": e, "pct": [0, 0, 0, 10, 100, 60, 20, 5, 0], "pct_lo": [-5] * 9,
+                           "pct_hi": [110] * 9})
+    bins = pd.DataFrame({"film": ["all", "f1"], "window": ["w0_3"] * 2, "coef": [0.5] * 2, "pct": [64.9] * 2,
+                         "n_events": [10] * 2})
+    perm = pd.DataFrame({"draw": range(50), "window": "w0_3", "coef": np.linspace(-0.2, 0.2, 50)})
+    km = pd.concat([pd.DataFrame({"region": r, "is_anime": a, "t": range(4), "surv": [1, 0.6, 0.3, 0.1],
+                                  "lo": [1, 0.5, 0.2, 0.05], "hi": [1, 0.7, 0.4, 0.2]})
+                    for r in ["全体", "欧州"] for a in [True, False]])
+    cox = pd.DataFrame({"region": ["全体", "欧州"], "hr": [1.3, 2.9], "hr_lo": [1.1, 2.2], "hr_hi": [1.6, 3.8]})
+    return {"weekly": weekly, "bins": bins, "perm": perm, "km": km, "cox": cox}
+
+
+def test_q3_figures_save_png(tmp_path):
+    p = tmp_path / "v2.yaml"
+    p.write_text("country_names: {JP: 日本}\nfigures: {q3_perm_window: w0_3, q3_km_regions: [全体, 欧州]}\n"
+                 "q3_theatrical: {films: {f1: 作品1}}\n", encoding="utf-8")
+    for cls in [Q3TheatricalFigure, Q3PermutationFigure, Q3SurvivalFigure, Q3CoxFigure]:
+        f = cls(config=Config(p), output_dir=tmp_path)
+        assert f.save(f.draw(_q3_tables())).name == f"{cls.name}.png"
