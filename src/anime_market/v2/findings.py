@@ -11,7 +11,9 @@ from .base import Config
 TABLES = {"share": "q1_anime_share_share", "region_year": "q1_anime_share_region_year",
           "regression": "q1_anime_share_regression",
           "q2_clusters": "q2_entry_clusters", "q2_cols": "q2_entry_cols", "q2_inertia": "q2_entry_inertia",
-          "q2_k": "q2_entry_k_stability", "q2_check": "q2_entry_check", "q2_table": "q2_entry_table"}
+          "q2_k": "q2_entry_k_stability", "q2_check": "q2_entry_check", "q2_table": "q2_entry_table",
+          "q3_bins": "q3_theatrical_bins", "q3_weekly": "q3_theatrical_weekly", "q3_perm": "q3_theatrical_perm",
+          "q3_summary": "q3_streaming_spells_summary", "q3_cox": "q3_streaming_cox"}
 
 
 def pct(v: float) -> str:
@@ -35,6 +37,28 @@ def pct_ci(m: float, lo: float, hi: float) -> str:
     return f"{m * 100:.{digits}f}%（{lo * 100:.{digits}f}〜{hi * 100:.{digits}f}%）"
 
 
+def signed(v: float) -> str:
+    """
+    符号つきの整数の文字にする。丸めて 0 になるときは「±0」にする（「-0」を出さない）。
+
+    入力：v — 数
+    出力：例 "+71"、"-4"、"±0"
+    """
+    return "±0" if round(v) == 0 else f"{v:+.0f}"
+
+
+def p_text(p: float, eq: bool = False) -> str:
+    """
+    p 値を文字にする。0.001 未満は「< 0.001」。
+
+    入力：p — p 値、eq — True なら「= 0.012」のように等号を付ける
+    出力：例 "0.012"、"< 0.001"
+    """
+    if p < 0.001:
+        return "< 0.001"
+    return f"= {p:.3f}" if eq else f"{p:.3f}"
+
+
 class FindingsV2:
     """
     v2 の確定した数字を、結果の表から Markdown にまとめる。
@@ -55,6 +79,7 @@ class FindingsV2:
         self.names: dict[str, str] = cfg.section("country_names")
         self.q1_cfg = cfg.section("q1_anime_share")
         self.q2_cfg = cfg.section("q2_entry")
+        self.q3_cfg = cfg.section("q3_theatrical")
         self.table_dir = Path(table_dir)
         self.output = Path(output)
 
@@ -144,6 +169,67 @@ class FindingsV2:
         L += [f"| {int(r.k)} | {r.ari_median:.2f}（{r.ari_lo:.2f}〜{r.ari_hi:.2f}） |" for r in k_tab.itertuples()]
         return "\n".join(L)
 
+    def q3(self, t: dict[str, pd.DataFrame]) -> str:
+        """
+        Q3（劇場公開・配信の効果）の節を作る。
+
+        入力：t — {"q3_bins": 区切りごとの効果, "q3_weekly": 週ごとの効果, "q3_perm": 並べ替えた効果,
+                  "q3_summary": 滞在のまとめ, "q3_cox": ハザード比}
+        出力：Markdown の文字列
+        """
+        cfg = self.q3_cfg
+        bins, weekly, perm = t["q3_bins"], t["q3_weekly"].set_index("e"), t["q3_perm"]
+        films = [f for f in cfg["films"] if f in set(bins["film"])]
+        allb = bins[bins["film"] == "all"].set_index("window")
+        n_events = int(allb["n_events"].iloc[0])
+        first = list(cfg["windows"])[0]
+        hits = int((perm.loc[perm["window"] == first, "coef"] >= allb.loc[first, "coef"]).sum())
+        n_perm = int(perm["draw"].nunique())
+        peak = weekly["pct"].idxmax()
+
+        def ci(r) -> str:
+            return f"{signed(r.pct)}%（{signed(r.pct_lo)}〜{signed(r.pct_hi)}%）"
+
+        L = ["## Q3 劇場公開と配信は、関心をどれだけ・いつまで動かすか（#5）", "", "### 劇場公開", "",
+             f"劇場版{len(films)}作品の、国ごとにずれた公開（{n_events}か国の公開。日本・韓国・中国は除く）。"
+             f"公開した国の検索を、同じ週にまだ公開していない国と比べた（差の差を、国と週の効果を入れた重回帰で求めた）。"
+             f"基準は公開前{cfg['pre']}週の平均。区間は国ごとのクラスター頑健標準誤差。", "",
+             "| 公開からの週 | 3作品まとめて | 並べ替え検定の p 値 | " + " | ".join(cfg["films"][f] for f in films) + " |",
+             "|---|---|---|" + "---|" * len(films)]
+        for w, (a, b) in cfg["windows"].items():
+            per = [ci(next(bins[(bins["film"] == f) & (bins["window"] == w)].itertuples())) for f in films]
+            r = next(allb.loc[[w]].itertuples())
+            L.append(f"| {a}〜{b}週 | {ci(r)} | {p_text(r.p_perm)} | " + " | ".join(per) + " |")
+        L += ["", f"- 公開日を国のあいだででたらめに入れ替えた{n_perm}回のうち、公開〜{cfg['windows'][first][1]}週の効果が"
+              f"実際（{allb.loc[first, 'pct']:+.0f}%）以上になったのは{hits}回",
+              f"- 週ごとに見ると、いちばん高いのは公開から{peak}週目（{weekly.loc[peak, 'pct']:+.0f}%）。"
+              f"公開の前の週にもすでに {weekly.loc[-1, 'pct']:+.0f}%（{weekly.loc[-1, 'pct_lo']:+.0f}〜"
+              f"{weekly.loc[-1, 'pct_hi']:+.0f}%）上がっている", ""]
+
+        summ = t["q3_summary"].set_index(["region", "is_anime"])
+        cox = t["q3_cox"].set_index("region")
+        allc = cox.loc["全体"]
+        L += ["### 配信（Netflix の Top10 に何週残るか）", "",
+              "国ごとの TV の Top10 に、作品が続けて入っていた週（滞在）を数えた。入り直すたびに別の滞在とし、"
+              "データの最後の週まで続いた滞在は打ち切りとして扱った。"
+              "比べ方は Cox 比例ハザードモデル（国ごとの層、作品ごとのクラスター頑健標準誤差）。"
+              "ハザード比が1より大きいと、アニメの方が早く抜ける。", "",
+              f"- 全体：アニメの滞在 {int(allc['n_anime']):,}、アニメでない作品の滞在 "
+              f"{int(allc['n_spells'] - allc['n_anime']):,}。ハザード比 {allc['hr']:.2f}"
+              f"（{allc['hr_lo']:.2f}〜{allc['hr_hi']:.2f}、p {p_text(allc['p'], eq=True)}）", "",
+              "| 地域 | アニメの滞在の数 | 4週を超えて残る確率（アニメ） | 同（アニメでない作品） | ハザード比（95%区間） | p 値 |",
+              "|---|---|---|---|---|---|"]
+        for region in summ.index.get_level_values("region").unique():
+            if (region, True) not in summ.index:
+                continue
+            a, n = summ.loc[(region, True)], summ.loc[(region, False)]
+            hr = (f"{cox.loc[region, 'hr']:.2f}（{cox.loc[region, 'hr_lo']:.2f}〜{cox.loc[region, 'hr_hi']:.2f}） | "
+                  f"{p_text(cox.loc[region, 'p'])}") if region in cox.index else "—（滞在が少ない） | —"
+            L.append(f"| {region} | {int(a['n_spells']):,} | {a['surv_4'] * 100:.1f}% | {n['surv_4'] * 100:.1f}% | {hr} |")
+        L += ["", "- 注意：残る確率の曲線が交わる地域では、ハザード比は期間全体をならした値として読む"
+              "（比例ハザードの仮定が成り立たない）"]
+        return "\n".join(L)
+
     def build(self, t: dict[str, pd.DataFrame]) -> str:
         """
         まとめ全体（見出し・注意書き・各節）を作る。
@@ -155,7 +241,7 @@ class FindingsV2:
                 "> このファイルは `python -m anime_market.v2.findings` で結果の表から自動で作っています。手で書き換えないでください。",
                 "> データ：Netflix Top10（国別・週間）、世界銀行 WDI、Google トレンド（地域別の比較・15回の取得）。"
                 "アニメかどうかは `config/netflix_anime_labels.csv`。", ""]
-        return "\n".join(head) + "\n" + self.q1(t) + "\n\n" + self.q2(t) + "\n"
+        return "\n".join(head) + "\n" + "\n\n".join([self.q1(t), self.q2(t), self.q3(t)]) + "\n"
 
     def run(self) -> Path:
         """
