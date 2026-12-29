@@ -199,3 +199,32 @@ class WdiLoader(Loader):
         出力：列 country, gdp_pc, internet_pct, age_0_14_pct, population ほかの表
         """
         return pd.read_csv(self.path).drop_duplicates("country")
+
+
+class TrendsShiftLoader(Loader):
+    """
+    Google トレンドの「地域別の比較」を、取得日を1日ずつずらして15回とった表を読む。
+
+    入力：path — data/processed/trends_shift.csv の場所
+    出力：列 set, window, country, term, value の表（value は国の中で5つの語の合計を100とした割合。空欄はデータ不足で NaN のまま）
+    """
+
+    columns = ("set", "window", "country", "term", "value")
+
+    def __init__(self, path: Path = paths.TRENDS_SHIFT_CSV) -> None:
+        """
+        読むファイルを決める。
+
+        入力：path — trends_shift.csv の場所
+        出力：なし
+        """
+        super().__init__(path)
+
+    def read(self) -> pd.DataFrame:
+        """
+        CSV を読む。空欄は 0 にせず NaN のまま残す。
+
+        入力：なし
+        出力：列 set, window, country, term, value の表
+        """
+        return pd.read_csv(self.path, keep_default_na=False, na_values=[""])

@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from anime_market.v2.loaders import AnimeLabelsLoader, MalAnimeLoader, NetflixTop10Loader, WdiLoader
+from anime_market.v2.loaders import AnimeLabelsLoader, MalAnimeLoader, NetflixTop10Loader, TrendsShiftLoader, WdiLoader
 
 
 def _netflix_tsv(path):
@@ -61,3 +61,12 @@ def test_wdi_loader_drops_duplicate_countries(tmp_path):
     p = tmp_path / "w.csv"
     p.write_text("country,gdp_pc,internet_pct,age_0_14_pct,population\nVN,5000,84,23,1\nVN,5000,84,23,1\n", encoding="utf-8")
     assert len(WdiLoader(p).load()) == 1
+
+
+def test_trends_shift_loader_keeps_blank_as_nan(tmp_path):
+    p = tmp_path / "trends_shift.csv"
+    p.write_text("set,window,country,term,value\nforms_one_piece,w1,JP,anime,40\nforms_one_piece,w1,JP,card,\n",
+                 encoding="utf-8")
+    df = TrendsShiftLoader(p).load()
+    assert list(df.columns) == ["set", "window", "country", "term", "value"]
+    assert df["value"].isna().sum() == 1  # 空欄（データ不足）は 0 にしない
