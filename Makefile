@@ -34,8 +34,9 @@ figures:
 findings:
 	$(PY) -m anime_market.findings
 
-v2:         ## v2：Q1 の表 → 図 → findings_v2.md（data/raw と config/netflix_anime_labels.csv が必要）
+v2:         ## v2：Q1・Q2 の表 → 図 → findings_v2.md（data/raw・data/processed と config/netflix_anime_labels.csv が必要）
 	$(PY) -m anime_market.v2.q1_anime_share
+	$(PY) -m anime_market.v2.q2_entry
 	$(PY) -m anime_market.v2.figures
 	$(PY) -m anime_market.v2.findings
 

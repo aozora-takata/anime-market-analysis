@@ -4,7 +4,8 @@ import pandas as pd
 import pytest
 
 from anime_market.v2.base import Config
-from anime_market.v2.figures import Q1RegionYearFigure, Q1ShareFigure
+from anime_market.v2.figures import Q1RegionYearFigure, Q1ShareFigure, Q2DendrogramFigure, Q2MapFigure
+from anime_market.v2.stats import WardClustering
 
 
 def _config(tmp_path):
@@ -65,3 +66,36 @@ def test_punctuation_in_figure_stops(tmp_path):
     f = Q1ShareFigure(config=Config(p), output_dir=tmp_path)
     with pytest.raises(ValueError):
         f.draw({"share": _share()})
+
+
+
+def _q2_config(tmp_path):
+    p = tmp_path / "v2.yaml"
+    p.write_text("country_names: {JP: 日本, VN: ベトナム, US: 米国, NA: ナミビア}\n"
+                 "figures: {q2_label_countries: [JP, NA]}\n"
+                 "q2_entry: {main_set: forms_a, n_clusters: 2, set_labels: {forms_a: 作品A}}\n", encoding="utf-8")
+    return Config(p)
+
+
+def _q2_tables():
+    rows = pd.DataFrame({"country": ["JP", "US", "VN", "NA"], "dim1": [0.6, 0.5, -0.4, -0.5],
+                         "dim2": [0.1, -0.1, -0.1, 0.1], "type": ["グッズ型", "グッズ型", "アニメ型", "アニメ型"]})
+    cols = pd.DataFrame({"entry": ["anime", "goods"], "label": ["アニメ", "グッズ"], "dim1": [-0.3, 0.6],
+                         "dim2": [0.0, 0.0]})
+    inertia = pd.DataFrame({"dim": ["dim1", "dim2"], "share": [0.8, 0.2]})
+    link = WardClustering().fit(rows.set_index("country")[["dim1", "dim2"]]).linkage
+    linkage = pd.DataFrame(link, columns=["left", "right", "height", "size"])
+    return {"rows": rows, "cols": cols, "inertia": inertia, "linkage": linkage}
+
+
+def test_q2_figures_save_png(tmp_path):
+    for cls, name in [(Q2MapFigure, "v2_q2_map.png"), (Q2DendrogramFigure, "v2_q2_dendrogram.png")]:
+        f = cls(config=_q2_config(tmp_path), output_dir=tmp_path)
+        assert f.save(f.draw(_q2_tables())).name == name
+
+
+def test_load_keeps_namibia(tmp_path):
+    _q2_tables()["rows"].to_csv(tmp_path / "q2_entry_rows.csv", index=False)
+    f = Q2DendrogramFigure(config=_q2_config(tmp_path), table_dir=tmp_path, output_dir=tmp_path)
+    f.tables = {"rows": "q2_entry_rows"}
+    assert "NA" in f.load()["rows"]["country"].tolist()  # ナミビアを欠損と読まない

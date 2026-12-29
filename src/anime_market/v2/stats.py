@@ -5,6 +5,8 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 from scipy import stats
+from scipy.cluster.hierarchy import fcluster, linkage
+from scipy.special import comb
 
 
 class BlockBootstrap:
@@ -124,3 +126,98 @@ class QuasiBinomialLogit:
         out["or_hi"] = np.exp(out["coef"] + z * out["se"])
         out["vif"] = out["term"].map(self.vif(x))
         return out[["term", "coef", "se", "odds_ratio", "or_lo", "or_hi", "p", "vif"]]
+
+
+class CorrespondenceAnalysis:
+    """
+    分割表（行 × 列）のコレスポンデンス分析（数量化Ⅲ類）。行と列を同じ平面に置き、
+    割合の似た行どうし・その行で多い列が近くに並ぶ地図を作る。
+
+    入力：なし（fit() に表を渡す）
+    出力：fit() のあと、row_coords・col_coords（主座標）、eigenvalues（各軸の固有値＝慣性）、inertia_share（各軸の説明割合）
+    """
+
+    def fit(self, table: pd.DataFrame) -> CorrespondenceAnalysis:
+        """
+        標準化した残差の特異値分解で、行と列の主座標を求める。
+
+        入力：table — 行 × 列の、0以上の数の表（行の名前と列の名前を軸の点の名前に使う）
+        出力：自分自身（row_coords, col_coords, eigenvalues, inertia_share を持つ）。行か列の合計が0なら ValueError
+        """
+        n = table.to_numpy(dtype=float)
+        if (n < 0).any() or (n.sum(axis=1) == 0).any() or (n.sum(axis=0) == 0).any():
+            raise ValueError("表は0以上で、どの行・列も合計が0より大きいこと")
+        p = n / n.sum()
+        r, c = p.sum(axis=1), p.sum(axis=0)
+        s = (p - np.outer(r, c)) / np.sqrt(np.outer(r, c))
+        u, sv, vt = np.linalg.svd(s, full_matrices=False)
+        k = min(n.shape) - 1
+        u, sv, v = u[:, :k], sv[:k], vt[:k].T
+        # 符号をそろえる：各軸で、列の座標の絶対値が最も大きい点を正にする（同じ入力なら同じ向き）
+        sign = np.sign(v[np.abs(v).argmax(axis=0), range(k)])
+        u, v = u * sign, v * sign
+        dims = [f"dim{i + 1}" for i in range(k)]
+        self.row_coords = pd.DataFrame(u * sv / np.sqrt(r)[:, None], index=table.index, columns=dims)
+        self.col_coords = pd.DataFrame(v * sv / np.sqrt(c)[:, None], index=table.columns, columns=dims)
+        self.eigenvalues = sv**2
+        self.inertia_share = self.eigenvalues / self.eigenvalues.sum()
+        return self
+
+
+class WardClustering:
+    """
+    点（例：コレスポンデンス分析の行の座標）を、ウォード法の階層クラスター分析でまとめる。
+
+    入力：なし（fit() に座標の表を渡す）
+    出力：fit() のあと、linkage（scipy の結合の表）と、cut() で型の番号
+    """
+
+    def fit(self, coords: pd.DataFrame) -> WardClustering:
+        """
+        ユークリッド距離のウォード法で、点を順にまとめていく。
+
+        入力：coords — 行が点、列が座標の表
+        出力：自分自身（linkage と index を持つ）
+        """
+        self.index = coords.index
+        self.linkage = linkage(coords.to_numpy(dtype=float), method="ward")
+        return self
+
+    def cut(self, k: int) -> pd.Series:
+        """
+        樹形図を、型が k 個になる高さで切る。
+
+        入力：k — 型の数
+        出力：index が点の名前、値が型の番号（1〜k）の Series
+        """
+        return pd.Series(fcluster(self.linkage, t=k, criterion="maxclust"), index=self.index, name="cluster")
+
+
+def adjusted_rand(a: np.ndarray, b: np.ndarray) -> float:
+    """
+    2つの分け方がどれだけ一致するか（調整済みランド指数）。番号の付け方は問わない。
+
+    入力：a, b — 同じ点の並びに付けた型の番号
+    出力：1＝完全に一致、0 前後＝偶然と同じ程度
+    """
+    table = pd.crosstab(np.asarray(a), np.asarray(b)).to_numpy()
+    sum_ij = comb(table, 2).sum()
+    sum_a, sum_b = comb(table.sum(axis=1), 2).sum(), comb(table.sum(axis=0), 2).sum()
+    expected = sum_a * sum_b / comb(table.sum(), 2)
+    top = (sum_a + sum_b) / 2
+    return 1.0 if top == expected else float((sum_ij - expected) / (top - expected))
+
+
+def cluster_jaccard(original: np.ndarray, other: np.ndarray) -> np.ndarray:
+    """
+    元の型それぞれが、もう1つの分け方の中でどれだけ同じまとまりのまま残るか（型ごとのジャカード係数の最大値）。
+
+    入力：original — 元の型の番号、other — 同じ点に付けた別の分け方の番号
+    出力：元の型の番号の小さい順に並べた、0〜1 の値の配列（1＝そのまま残る）
+    """
+    original, other = np.asarray(original), np.asarray(other)
+    out = []
+    for g in np.unique(original):
+        a = original == g
+        out.append(max((a & (other == h)).sum() / (a | (other == h)).sum() for h in np.unique(other)))
+    return np.array(out)

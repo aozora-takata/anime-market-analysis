@@ -9,8 +9,10 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.figure import Figure as MplFigure  # noqa: E402
+from scipy.cluster.hierarchy import dendrogram  # noqa: E402
 
 from .. import paths  # noqa: E402
 from .base import Config  # noqa: E402
@@ -48,6 +50,7 @@ class Figure(ABC):
         cfg = config or Config()
         self.names: dict[str, str] = cfg.section("country_names")
         self.cfg = cfg.data.get("figures", {})
+        self.all_cfg = cfg.data  # 分析の設定（例 q2_entry の型の数）を図の文字に使うとき
         self.table_dir = Path(table_dir)
         self.output_dir = Path(output_dir)
 
@@ -58,7 +61,9 @@ class Figure(ABC):
         入力：なし（table_dir の <表の名前>.csv を読む）
         出力：表の呼び名（例 "share"）→ 表 の辞書
         """
-        return {key: pd.read_csv(self.table_dir / f"{file}.csv") for key, file in self.tables.items()}
+        # 国の記号 "NA"（ナミビア）を欠損と読まないよう、空欄だけを欠損にする
+        return {key: pd.read_csv(self.table_dir / f"{file}.csv", keep_default_na=False, na_values=[""])
+                for key, file in self.tables.items()}
 
     def draw(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
         """
@@ -199,6 +204,86 @@ class Q1RegionYearFigure(Figure):
         return fig
 
 
+class Q2MapFigure(Figure):
+    """
+    Q2：国と入口を同じ平面に置いた地図（コレスポンデンス分析の1・2軸）。入口は赤、国は型ごとに形を変えた灰色。
+
+    入力：表 q2_entry_rows（列 country, dim1, dim2, type）、q2_entry_cols（列 label, dim1, dim2）、
+          q2_entry_inertia（列 dim, share）
+    出力：reports/figures/v2_q2_map.png（設定の国だけ名前を書く）
+    """
+
+    name = "v2_q2_map"
+    tables = {"rows": "q2_entry_rows", "cols": "q2_entry_cols", "inertia": "q2_entry_inertia"}
+
+    def plot(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
+        """
+        国を点（型ごとに形と濃さを変える）、入口を赤い点と名前で描く。軸に説明割合を書く。
+
+        入力：tables — {"rows": 国の点, "cols": 入口の点, "inertia": 軸ごとの説明割合}
+        出力：matplotlib の図
+        """
+        rows, cols = tables["rows"], tables["cols"]
+        share = tables["inertia"].set_index("dim")["share"] * 100
+        q2 = self.all_cfg["q2_entry"]
+        fig, ax = plt.subplots(figsize=(7.5, 6.5))
+        ax.axhline(0, color=LIGHT, lw=0.8, zorder=1)
+        ax.axvline(0, color=LIGHT, lw=0.8, zorder=1)
+        styles = [("o", DARK), ("^", MID), ("s", LIGHT), ("D", SUB)]
+        for (t, g), (marker, color) in zip(rows.groupby("type", sort=False), styles, strict=False):
+            ax.scatter(g["dim1"], g["dim2"], marker=marker, color=color, s=24, zorder=2,
+                       label=f"{t}（{len(g)}か国）")
+        for r in rows[rows["country"].isin(self.cfg["q2_label_countries"])].itertuples():
+            ax.annotate(self.names[r.country], (r.dim1, r.dim2), xytext=(4, 3), textcoords="offset points",
+                        fontsize=8, color=INK)
+        ax.scatter(cols["dim1"], cols["dim2"], marker="D", color=RED, s=40, zorder=3)
+        for c in cols.itertuples():
+            ax.annotate(c.label, (c.dim1, c.dim2), xytext=(6, -4), textcoords="offset points", fontsize=12,
+                        color=RED, fontweight="bold")
+        ax.set_xlabel(f"第1軸（説明割合 {share['dim1']:.1f}%）")
+        ax.set_ylabel(f"第2軸（説明割合 {share['dim2']:.1f}%）")
+        ax.set_aspect("equal", adjustable="datalim")
+        ax.set_title(f"国と入口の地図（{q2['set_labels'][q2['main_set']]} の検索 {len(rows)}か国）")
+        ax.legend(frameon=False, fontsize=9, loc="best")
+        return fig
+
+
+class Q2DendrogramFigure(Figure):
+    """
+    Q2：ウォード法の樹形図。型の数で切る高さに赤い線を引く。
+
+    入力：表 q2_entry_linkage（列 left, right, height, size）、q2_entry_rows（列 country。行の順が点の番号）
+    出力：reports/figures/v2_q2_dendrogram.png
+    """
+
+    name = "v2_q2_dendrogram"
+    tables = {"linkage": "q2_entry_linkage", "rows": "q2_entry_rows"}
+
+    def plot(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
+        """
+        樹形図を横向きに描き、設定の型の数になる高さ（その前後の結合の高さの中間）に線を引く。
+
+        入力：tables — {"linkage": 結合の表, "rows": 国の点の表}
+        出力：matplotlib の図
+        """
+        link = tables["linkage"][["left", "right", "height", "size"]].to_numpy(dtype=float)
+        labels = [self.names[c] for c in tables["rows"]["country"]]
+        k = self.all_cfg["q2_entry"]["n_clusters"]
+        heights = np.sort(link[:, 2])
+        cut = (heights[-k] + heights[-k + 1]) / 2 if k > 1 else heights[-1] * 1.05
+        fig, ax = plt.subplots(figsize=(7, 0.17 * len(labels) + 1.0))
+        dendrogram(link, labels=labels, orientation="left", ax=ax, link_color_func=lambda _: DARK,
+                   leaf_font_size=8)
+        ax.axvline(cut, color=RED, lw=1.2, ls="--")
+        ax.text(cut, 1.0, f" ここで切ると{k}つの型", color=RED, fontsize=9, va="bottom",
+                transform=ax.get_xaxis_transform())
+        ax.set_xlabel("まとめたときの距離（ウォード法）")
+        ax.set_title("国の樹形図")
+        ax.spines["left"].set_visible(False)
+        ax.tick_params(axis="y", length=0)
+        return fig
+
+
 if __name__ == "__main__":
-    for figure in (Q1ShareFigure(), Q1RegionYearFigure()):
+    for figure in (Q1ShareFigure(), Q1RegionYearFigure(), Q2MapFigure(), Q2DendrogramFigure()):
         print(f"written: {figure.run()}")  # コマンドとして実行したときの表示だけ
