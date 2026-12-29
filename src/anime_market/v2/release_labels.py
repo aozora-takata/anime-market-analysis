@@ -54,7 +54,8 @@ class ReleaseCandidates(Analysis):
         入力：data — {"top10": Top10 の表, "labels": 列 show_title, is_anime の表}
         出力：{"candidates": 確認用と同じ表（元の題名の控え）,
                "review": 列 id, show_title, season_title, rows, countries, first_week, last_week, span_weeks,
-                         decision（空欄）, note（空欄）の表（回数の多い順。id は 1 から）}
+                         decision（空欄）, decision_jp（空欄。日本だけ出し方が違うときに入れる）, note（空欄）の表
+                         （回数の多い順。id は 1 から）}
         """
         anime = set(data["labels"].loc[data["labels"]["is_anime"].astype(bool), "show_title"])
         tv = data["top10"]
@@ -67,7 +68,7 @@ class ReleaseCandidates(Analysis):
         g.insert(0, "id", range(1, len(g) + 1))
         for c in ["first_week", "last_week"]:
             g[c] = g[c].dt.strftime("%Y-%m-%d")
-        g = g.assign(decision="", note="")
+        g = g.assign(decision="", decision_jp="", note="")
         return {"candidates": g, "review": g.copy()}
 
     def save(self, results: dict[str, pd.DataFrame]) -> dict[str, Path]:
@@ -87,7 +88,7 @@ class ReleaseLabelBuilder(Analysis):
     確認した表から、シーズンごとの配信の出し方のラベルを作る。題名は id で元の表に戻す（Excel の文字化けを防ぐ）。
 
     入力：config — v2 の設定（節 release_format・netflix_labels）、output_dir — 書き出すフォルダ（既定は config）
-    出力：run() で config/netflix_release_labels.csv（列 show_title, season_title, release）を書く
+    出力：run() で config/netflix_release_labels.csv（列 show_title, season_title, release, release_jp）を書く
     """
 
     name = "netflix_release"
@@ -120,21 +121,29 @@ class ReleaseLabelBuilder(Analysis):
     def compute(self, data: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         """
         判定を確かめ（空欄や決まっていない値があれば止める）、id で元の題名に戻してラベルにする。
+        decision_jp（日本だけの判定）が空欄なら、日本も decision と同じとする。
 
-        入力：data — {"candidates": 列 id, show_title, season_title の表, "review": 列 id, decision の表}
-        出力：{"labels": 列 show_title, season_title, release の表（id の順）}
+        入力：data — {"candidates": 列 id, show_title, season_title の表, "review": 列 id, decision（, decision_jp）の表}
+        出力：{"labels": 列 show_title, season_title, release（日本以外）, release_jp（日本）の表（id の順）}
         """
-        review = data["review"][["id", "decision"]].copy()
+        review = data["review"].copy()
+        if "decision_jp" not in review.columns:
+            review["decision_jp"] = ""
         review["id"] = pd.to_numeric(review["id"])
         review["release"] = review["decision"].astype(str).str.strip().str.lower()
-        bad = review[~review["release"].isin(self.cfg["decisions"])]
+        jp = review["decision_jp"].fillna("").astype(str).str.strip().str.lower()
+        review["release_jp"] = jp.where(jp != "", review["release"])
+        bad = review[~review["release"].isin(self.cfg["decisions"]) | ~review["release_jp"].isin(self.cfg["decisions"])]
         if not bad.empty:
-            raise ValueError(f"decision が空欄か、{self.cfg['decisions']} 以外の行があります（id {bad['id'].tolist()}）")
+            raise ValueError(f"decision・decision_jp が空欄か、{self.cfg['decisions']} 以外の行があります"
+                             f"（id {bad['id'].tolist()}）")
         cand = data["candidates"][["id", "show_title", "season_title"]]
-        merged = cand.merge(review[["id", "release"]], on="id", how="outer", indicator=True, validate="one_to_one")
+        merged = cand.merge(review[["id", "release", "release_jp"]], on="id", how="outer", indicator=True,
+                            validate="one_to_one")
         if (merged["_merge"] != "both").any():
             raise ValueError("確認した表と控えの表で、id がそろっていません")
-        return {"labels": merged.sort_values("id")[["show_title", "season_title", "release"]].reset_index(drop=True)}
+        cols = ["show_title", "season_title", "release", "release_jp"]
+        return {"labels": merged.sort_values("id")[cols].reset_index(drop=True)}
 
 
 if __name__ == "__main__":

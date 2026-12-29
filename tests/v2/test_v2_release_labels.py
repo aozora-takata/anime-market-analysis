@@ -72,3 +72,15 @@ def test_builder_stops_on_blank_or_unknown_value(tmp_path, bad):
     b = ReleaseLabelBuilder(config=_config(tmp_path), output_dir=tmp_path)
     with pytest.raises(ValueError):
         b.compute(_builder_inputs(bad))
+
+
+
+def test_builder_japan_column(tmp_path):
+    b = ReleaseLabelBuilder(config=_config(tmp_path), output_dir=tmp_path)
+    data = _builder_inputs(["batch", "weekly"])
+    data["review"]["decision_jp"] = ["weekly", ""]  # 1行目だけ日本は毎週、2行目は空欄＝同じ
+    out = b.compute(data)["labels"]
+    assert out["release"].tolist() == ["batch", "weekly"] and out["release_jp"].tolist() == ["weekly", "weekly"]
+    data["review"]["decision_jp"] = ["sometimes", ""]
+    with pytest.raises(ValueError):
+        b.compute(data)
