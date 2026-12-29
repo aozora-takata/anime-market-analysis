@@ -67,6 +67,9 @@ q3_streaming:              # #5 Q3 アニメは、ほかの番組より Netflix 
   cox_min_spells: 20       # Cox モデルを当てる地域の条件：アニメとアニメでない作品の滞在がそれぞれこの数以上
   ci: 0.95
 
+q3_release:                # #13 配信の出し方（毎週・一挙）で、アニメが Top10 に残る長さは変わるか
+  groups: {other: アニメでない作品, weekly: 毎週配信のアニメ, batch: 一挙配信のアニメ}   # 比べる群（other が基準）
+
 release_format:            # #13 アニメのシーズンごとの配信の出し方（毎週配信・一挙配信）のラベル
   min_rows: 5              # 確認の対象：Top10 に入った回数（国 × 週）がこの数以上のシーズン
   decisions: [weekly, batch, unknown]   # weekly＝毎週1話ずつ、batch＝一度に全話（または数話ずつまとめて）、unknown＝分からない
