@@ -45,7 +45,15 @@ def _tables():
           "q3_summary": pd.DataFrame({"region": ["全体", "全体", "北米", "北米"], "is_anime": [True, False, True, False],
                                       "n_spells": [2740, 77452, 13, 2020], "surv_4": [0.145, 0.162, 0.0, 0.102]}),
           "q3_cox": pd.DataFrame({"region": ["全体"], "hr": [1.321], "hr_lo": [1.107], "hr_hi": [1.575], "p": [0.002],
-                                  "n_spells": [80192], "n_anime": [2740]})}
+                                  "n_spells": [80192], "n_anime": [2740]}),
+          "q3r_summary": pd.DataFrame({"region": ["全体"] * 3 + ["北米"] * 3, "group": ["other", "weekly", "batch"] * 2,
+                                       "n_spells": [77497, 1245, 1105, 2020, 5, 8],
+                                       "surv_4": [0.162, 0.302, 0.012, 0.102, 0.0, 0.0]}),
+          "q3r_cox": pd.DataFrame({"region": ["全体"] * 3, "term": ["weekly", "batch", "batch_vs_weekly"],
+                                   "hr": [0.839, 2.283, 2.720], "hr_lo": [0.718, 1.909, 2.143],
+                                   "hr_hi": [0.980, 2.730, 3.453], "p": [0.027, 1e-19, 2e-16]}),
+          "q3r_groups": pd.DataFrame({"group": ["batch", "other", "unknown", "weekly"],
+                                      "n_spells": [1105, 77497, 345, 1245], "n_titles": [54, 3412, 138, 51]})}
     return {"share": share, "region_year": region_year, "regression": regression, **q2, **q3}
 
 
@@ -84,6 +92,15 @@ def test_q3_section_has_numbers_from_tables(tmp_path):
     assert "ハザード比 1.32（1.11〜1.57、p = 0.002）" in text
     assert "| 北米 | 13 | 0.0% | 10.2% | —（滞在が少ない） | — |" in text
 
+
+
+def test_q3_release_section_has_numbers_from_tables(tmp_path):
+    text = FindingsV2(config=_config(tmp_path)).q3_release(_tables())
+    assert "毎週配信のアニメ 51作品・一挙配信のアニメ 54作品" in text and "345（138作品）は使わない" in text
+    assert "毎週配信のアニメの 2.72倍 抜けやすい（2.14〜3.45、p < 0.001）" in text
+    assert "| 全体 | 1,245／1,105 | 30.2%／1.2%／16.2% | 0.84（0.72〜0.98） | 2.28（1.91〜2.73） | 2.72（2.14〜3.45） |" in text
+    assert "| 北米 | 5／8 | 0.0%／0.0%／10.2% | — | — | — |" in text
+    assert "違いがある」にとどめる" in text  # 因果とまでは言わない
 
 
 def test_signed_and_p_text():
