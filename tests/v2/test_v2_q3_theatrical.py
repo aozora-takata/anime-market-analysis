@@ -61,7 +61,9 @@ def test_bins_recover_effect(tmp_path):
 
 def test_weekly_curve_flat_before_release(tmp_path):
     q = Q3Theatrical(config=_config(tmp_path), output_dir=tmp_path)
-    w = q.compute(_data())["weekly"].set_index("e")["coef"]
+    weekly = q.compute(_data())["weekly"]
+    assert set(weekly["film"]) == {"all", "f1"}  # 作品ごとと、まとめた値
+    w = weekly.query("film == 'f1'").set_index("e")["coef"]
     assert w.loc[-4:-1].abs().max() == pytest.approx(0.0, abs=1e-6)  # 公開前は動かない
     assert w.loc[0:3].to_numpy() == pytest.approx([0.5] * 4, abs=1e-6)
 

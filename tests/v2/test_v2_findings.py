@@ -38,8 +38,8 @@ def _tables():
                                    "coef": [0.54, 0.05, 0.54, 0.05], "pct": [71.4, 4.7, 71.4, 4.7],
                                    "pct_lo": [44.5, -7.4, 44.5, -7.4], "pct_hi": [103.4, 18.5, 103.4, 18.5],
                                    "p_perm": [0.001, 0.231, None, None], "n_events": [53, 53, 53, 53]}),
-          "q3_weekly": pd.DataFrame({"e": [-1, 0, 1], "pct": [37.1, 141.1, 112.5], "pct_lo": [16.3, 92.3, 69.2],
-                                     "pct_hi": [61.6, 202.4, 166.8]}),
+          "q3_weekly": pd.DataFrame({"film": ["f1"] * 3, "e": [-1, 0, 1], "pct": [37.1, 141.1, 112.5],
+                                     "pct_lo": [16.3, 92.3, 69.2], "pct_hi": [61.6, 202.4, 166.8]}),
           "q3_perm": pd.DataFrame({"draw": [0, 1, 0, 1], "window": ["w0_3", "w0_3", "w4_12", "w4_12"],
                                    "coef": [0.1, 0.6, 0.0, 0.1]}),
           "q3_summary": pd.DataFrame({"region": ["全体", "全体", "北米", "北米"], "is_anime": [True, False, True, False],
@@ -77,9 +77,10 @@ def test_q2_section_has_numbers_from_tables(tmp_path):
 
 def test_q3_section_has_numbers_from_tables(tmp_path):
     text = FindingsV2(config=_config(tmp_path)).q3(_tables())
-    assert "| 0〜3週 | +71%（+44〜+103%） | +71%（+44〜+103%） |" in text  # 表には並べ替え検定を入れない
+    assert "| 0〜3週 | +71%（+44〜+103%） | +71%（+44〜+103%） |" in text  # 作品ごと → まとめた値（参考）
+    assert "（参考）3作品まとめて" in text and "作品1に引っぱられる" in text
     assert "参考（主張には使わない）" in text and "2回のうち公開〜3週の効果が実際以上になったのは1回" in text
-    assert "いちばん高いのは公開から0週目（+141%）" in text and "前の週にもすでに +37%" in text
+    assert "作品1：いちばん高いのは公開から0週目（+141%）。公開の前の週は +37%（+16〜+62%）" in text
     assert "ハザード比 1.32（1.11〜1.57、p = 0.002）" in text
     assert "| 北米 | 13 | 0.0% | 10.2% | —（滞在が少ない） | — |" in text
 

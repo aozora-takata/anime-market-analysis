@@ -114,8 +114,10 @@ def test_load_keeps_namibia(tmp_path):
 
 def _q3_tables():
     e = list(range(-4, 5))
-    weekly = pd.DataFrame({"e": e, "pct": [0, 0, 0, 10, 100, 60, 20, 5, 0], "pct_lo": [-5] * 9, "pct_hi": [110] * 9})
-    bins = pd.DataFrame({"film": ["all"], "window": ["w0_3"], "coef": [0.5], "pct": [64.9], "n_events": [10]})
+    weekly = pd.DataFrame({"film": "f1", "e": e, "pct": [0, 0, 0, 10, 100, 60, 20, 5, 0], "pct_lo": [-5] * 9,
+                           "pct_hi": [110] * 9})
+    bins = pd.DataFrame({"film": ["all", "f1"], "window": ["w0_3"] * 2, "coef": [0.5] * 2, "pct": [64.9] * 2,
+                         "n_events": [10] * 2})
     perm = pd.DataFrame({"draw": range(50), "window": "w0_3", "coef": np.linspace(-0.2, 0.2, 50)})
     km = pd.concat([pd.DataFrame({"region": r, "is_anime": a, "t": range(4), "surv": [1, 0.6, 0.3, 0.1],
                                   "lo": [1, 0.5, 0.2, 0.05], "hi": [1, 0.7, 0.4, 0.2]})
@@ -126,8 +128,8 @@ def _q3_tables():
 
 def test_q3_figures_save_png(tmp_path):
     p = tmp_path / "v2.yaml"
-    p.write_text("country_names: {JP: 日本}\nfigures: {q3_perm_window: w0_3, q3_km_regions: [全体, 欧州]}\n",
-                 encoding="utf-8")
+    p.write_text("country_names: {JP: 日本}\nfigures: {q3_perm_window: w0_3, q3_km_regions: [全体, 欧州]}\n"
+                 "q3_theatrical: {films: {f1: 作品1}}\n", encoding="utf-8")
     for cls in [Q3TheatricalFigure, Q3PermutationFigure, Q3SurvivalFigure, Q3CoxFigure]:
         f = cls(config=Config(p), output_dir=tmp_path)
         assert f.save(f.draw(_q3_tables())).name == f"{cls.name}.png"

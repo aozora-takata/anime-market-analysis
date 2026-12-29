@@ -182,7 +182,8 @@ class Q3Theatrical(Analysis):
         入力：data — {"trends": 週ごとの検索, "releases": 公開日}
         出力：{"bins": 列 film, window, coef, se, lo, hi, pct, pct_lo, pct_hi, p_perm, n_events の表
                        （film が "all" の行に、並べ替え検定の片側 p 値）,
-               "weekly": 列 e, coef, se, lo, hi, pct, pct_lo, pct_hi の表（3作品まとめて。基準は weekly_ref の週）,
+               "weekly": 列 film, e, coef, se, lo, hi, pct, pct_lo, pct_hi の表（作品ごとと、film が "all" の
+                         3作品まとめて。基準は weekly_ref の週）,
                "perm": 列 draw, window, coef の表（並べ替えた効果の分布）}
         """
         panels = self.panels(data["trends"])
@@ -203,9 +204,16 @@ class Q3Theatrical(Analysis):
         bins["p_perm"] = np.where(bins["film"] == "all", bins["window"].map(p), np.nan)
         lo_ref, hi_ref = self.cfg["weekly_ref"]
         weeks = {str(e): (e, e) for e in range(-self.pre, self.post + 1) if not lo_ref <= e <= hi_ref}
-        y, x, g = self.design(panels, events, weeks)
-        weekly = self.fit(y, x, g, list(weeks)).rename(columns={"term": "e"})
+        weekly = []
+        for film in ["all", *panels]:
+            ev = events if film == "all" else events[events["film"] == film]
+            if ev.empty:
+                continue
+            y, x, g = self.design(panels, ev, weeks)
+            weekly.append(self.fit(y, x, g, list(weeks)).rename(columns={"term": "e"}).assign(film=film))
+        weekly = pd.concat(weekly, ignore_index=True)
         weekly["e"] = weekly["e"].astype(int)
+        weekly = weekly[["film", "e", "coef", "se", "lo", "hi", "pct", "pct_lo", "pct_hi"]]
         cols = ["film", "window", "coef", "se", "lo", "hi", "pct", "pct_lo", "pct_hi", "p_perm", "n_events"]
         return {"bins": bins[cols], "weekly": weekly, "perm": perm}
 

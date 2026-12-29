@@ -287,10 +287,10 @@ class Q2DendrogramFigure(Figure):
 
 class Q3TheatricalFigure(Figure):
     """
-    Q3：劇場公開の前後で、公開した国の検索が対照の国よりどれだけ上がったか（週ごと、95%区間つき）。
+    Q3：劇場公開の前後で、公開した国の検索が対照の国よりどれだけ上がったか（作品ごと・週ごと、95%区間つき）。
 
-    入力：表 q3_theatrical_weekly（列 e, pct, pct_lo, pct_hi）、q3_theatrical_bins（列 film, n_events）
-    出力：reports/figures/v2_q3_theatrical.png
+    入力：表 q3_theatrical_weekly（列 film, e, pct, pct_lo, pct_hi）、q3_theatrical_bins（列 film, n_events）
+    出力：reports/figures/v2_q3_theatrical.png（作品ごとに1枚ずつ横に並べる。縦軸は作品ごとに違う）
     """
 
     name = "v2_q3_theatrical"
@@ -298,22 +298,26 @@ class Q3TheatricalFigure(Figure):
 
     def plot(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
         """
-        週ごとの効果を赤い線、区間を薄い帯で描き、公開の週に縦線を引く。
+        作品ごとに、週ごとの効果を赤い線、区間を薄い帯で描き、公開の週に縦線を引く。
 
         入力：tables — {"weekly": 週ごとの効果, "bins": 区切りごとの効果（公開の数に使う）}
         出力：matplotlib の図
         """
-        w = tables["weekly"].sort_values("e")
-        n = int(tables["bins"].query("film == 'all'")["n_events"].iloc[0])
-        fig, ax = plt.subplots(figsize=(7.5, 4))
-        ax.fill_between(w["e"], w["pct_lo"], w["pct_hi"], color=LIGHT, lw=0)
-        ax.plot(w["e"], w["pct"], color=RED, lw=2, marker="o", ms=3)
-        ax.axhline(0, color=AXIS, lw=0.8)
-        ax.axvline(0, color=SUB, lw=0.8, ls="--")
-        ax.text(0.3, ax.get_ylim()[1] * 0.92, "公開の週", fontsize=9, color=SUB)
-        ax.set_xlabel("公開からの週")
-        ax.set_ylabel("対照の国との差[%]")
-        ax.set_title(f"劇場公開の前後の検索（3作品 {n}か国の公開）")
+        films = {f: name for f, name in self.all_cfg["q3_theatrical"]["films"].items()
+                 if f in set(tables["weekly"]["film"])}
+        n_events = tables["bins"].drop_duplicates("film").set_index("film")["n_events"]
+        fig, axes = plt.subplots(1, len(films), figsize=(3.6 * len(films), 3.6))
+        for ax, (film, label) in zip(np.atleast_1d(axes), films.items(), strict=True):
+            w = tables["weekly"].query("film == @film").sort_values("e")
+            ax.fill_between(w["e"], w["pct_lo"], w["pct_hi"], color=LIGHT, lw=0)
+            ax.plot(w["e"], w["pct"], color=RED, lw=2, marker="o", ms=2.5)
+            ax.axhline(0, color=AXIS, lw=0.8)
+            ax.axvline(0, color=SUB, lw=0.8, ls="--")
+            ax.set_title(f"{label}\n{int(n_events[film])}か国の公開", fontsize=10)
+            ax.set_xlabel("公開からの週")
+        np.atleast_1d(axes)[0].set_ylabel("対照の国との差[%]")
+        fig.suptitle("劇場公開の前後の検索（点線が公開の週）", x=0.02, y=1.1, ha="left", fontweight="bold",
+                     color=INK)
         return fig
 
 
