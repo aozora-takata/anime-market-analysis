@@ -74,6 +74,12 @@ release_format:            # #13 アニメのシーズンごとの配信の出�
   min_rows: 5              # 確認の対象：Top10 に入った回数（国 × 週）がこの数以上のシーズン
   decisions: [weekly, batch, unknown]   # weekly＝毎週1話ずつ、batch＝一度に全話（または数話ずつまとめて）、unknown＝分からない
 
+draft_slides:              # #6 仮スライド（主張の整理用。本番のスライドは Goodnotes で作る）
+  chrome: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome   # PDF にするブラウザ
+  top_countries: 5         # Q1 で名前を出す国の数（割合の高い順）
+  focus_region: 東アジア   # Q3 配信で、残る確率の曲線を詳しく見る地域
+  km_weeks: [1, 8]         # その地域で、残る確率を比べる週
+
 country_names:             # 図・まとめで使う国名（ISO 2文字 → 日本語）。"NO"（ノルウェー）は引用符が要る。NA（ナミビア）は表を読むとき欠損にしない
   JP: 日本
   KR: 韓国
