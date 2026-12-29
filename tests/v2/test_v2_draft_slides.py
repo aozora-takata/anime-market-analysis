@@ -24,6 +24,11 @@ def test_numbers_come_from_tables(v2_config, v2_tables, tmp_path):
     assert "ベトナム" in q2 and "グッズ 35%" in q2
     assert "+71%（+44〜+103%）" in " ".join(s["q3_theater"].points)
     q3 = " ".join(s["q3_stream"].points)
+    r = " ".join(s["q3_release"].points)
+    assert s["q3_release"].title == "一挙配信のアニメは早く抜け、毎週配信のアニメは長く残る"
+    assert "毎週配信 0.84倍（0.72〜0.98）" in r and "一挙配信 2.28倍" in r and "毎週配信 30%・一挙配信 1%" in r
+    assert "東アジアでは 3.3倍" in r and "例外：欧州では" in r
+    assert "限界" in " ".join(s["q3_thought"].points) and "公開から3週ほど" in " ".join(s["q3_thought"].points)
     assert "欧州 2.92倍" in q3 and "58%" in q3 and "72%" in q3 and "13%" in q3
 
 

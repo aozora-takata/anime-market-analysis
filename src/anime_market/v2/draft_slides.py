@@ -197,6 +197,47 @@ class DraftDeck:
                        points=points, figures=["v2_q3_survival.png", "v2_q3_cox.png"])
         return [theater, stream]
 
+    def q3_release(self, t: dict[str, pd.DataFrame]) -> list[Slide]:
+        """
+        Q3 の配信の出し方（#13）の1枚と、それを受けた考察（自分ならこう考える）の1枚を作る。
+        考察では、早く抜ける作品の名前は出さず、出し方で書く。「すべき」とは書かない。
+
+        入力：t — load() の辞書（"q3r_cox", "q3r_summary", "q3_bins" を使う）
+        出力：Slide のリスト
+        """
+        cox = t["q3r_cox"].set_index(["region", "term"])
+        summ = t["q3r_summary"].set_index(["region", "group"])["surv_4"]
+        w, b, bw = (cox.loc[("全体", k)] for k in ("weekly", "batch", "batch_vs_weekly"))
+        focus = self.cfg["focus_region"]
+        clear = w["hr_hi"] < 1 < b["hr_lo"]
+        title = ("一挙配信のアニメは早く抜け、毎週配信のアニメは長く残る" if clear
+                 else "配信の出し方で、アニメが Top10 に残る長さは違う")
+        points = [f"抜けやすさ（アニメでない作品＝1）：毎週配信 {w['hr']:.2f}倍（{w['hr_lo']:.2f}〜{w['hr_hi']:.2f}）、"
+                  f"一挙配信 {b['hr']:.2f}倍（{b['hr_lo']:.2f}〜{b['hr_hi']:.2f}）",
+                  f"4週を超えて残る確率：毎週配信 {summ[('全体', 'weekly')] * 100:.0f}%・一挙配信 "
+                  f"{summ[('全体', 'batch')] * 100:.0f}%・アニメでない作品 {summ[('全体', 'other')] * 100:.0f}%"]
+        if (focus, "batch_vs_weekly") in cox.index:
+            points.append(f"一挙配信は毎週配信の {bw['hr']:.1f}倍 抜けやすい。{focus}では "
+                          f"{cox.loc[(focus, 'batch_vs_weekly'), 'hr']:.1f}倍")
+        slow = [r for r in dict.fromkeys(cox.index.get_level_values("region"))
+                if r != "全体" and (r, "weekly") in cox.index and cox.loc[(r, "weekly"), "hr_lo"] > 1]
+        if slow:
+            points.append(f"例外：{'・'.join(slow)}では、毎週配信のアニメも早く抜ける")
+        release = Slide("q3_release", title, lead="アニメの滞在を、そのシーズンの配信の出し方（毎週・一挙）で分けた",
+                        points=points, figures=["v2_q3_release_survival.png", "v2_q3_release_cox.png"])
+
+        windows = self.q3_cfg["windows"]
+        weeks = windows[list(windows)[0]][1]
+        ideas = [f"劇場公開でも、検索が上がるのは公開から{weeks}週ほど。話題は一度の山では長く続かない",
+                 "毎週配信は、次の話までの1週間ごとに話題の山を作り直せる。長く残る理由はここにあると考える（仮説）",
+                 "自分なら、1話ごとに続きが気になる終わり方の構成と、毎週配信を組み合わせて、山を何度も作る形を考える"]
+        if slow:
+            ideas.append(f"ただし{'・'.join(slow)}では毎週配信でも早く抜ける。出し方だけでなく、入口（Q2）に合わせた広げ方も要る")
+        ideas.append("限界：出し方は作品ごとに決められていて無作為ではない。出し方を変えたときの効果までは確かめていない")
+        thought = Slide("q3_thought", "（考察）長く残る作品にするなら、話題の山を毎週作り直す形を考える",
+                        lead="Q3 の結果から、自分ならこう考える", points=ideas)
+        return [release, thought]
+
     def slides(self, t: dict[str, pd.DataFrame]) -> list[Slide]:
         """
         表紙・問い・Q1〜Q3・まとめ・付録の順に、すべての仮スライドを作る。
@@ -205,6 +246,7 @@ class DraftDeck:
         出力：Slide のリスト（本編のあとに付録）
         """
         q1, q2, q3 = self.q1(t), self.q2(t), self.q3(t)
+        q3r = self.q3_release(t)
         bins = t["q3_bins"]
         n_events = int(bins.loc[bins["film"] == "all", "n_events"].iloc[0])
         years = t["region_year"]["year"]
@@ -218,7 +260,7 @@ class DraftDeck:
                                   f"データ：Netflix の国別 Top10（{len(t['share'])}か国、{years.min()}〜{years.max()}年）、"
                                   f"Google 検索（{main}、{len(t['q2_table'])}か国）、"
                                   f"劇場版{len(self.q3_cfg['films'])}作品の公開日（{n_events}か国の公開）"])
-        main_slides = [q1[0], q1[1], q2[0], *q3]
+        main_slides = [q1[0], q1[1], q2[0], *q3, q3r[0]]
         summary = Slide("summary", "まとめ", points=[s.title for s in main_slides])
         methods = Slide("methods", "使った手法", appendix=True, points=[
             "Q1 割合の区間：ブロック・ブートストラップ（13週ずつ引き直す）",
@@ -226,8 +268,8 @@ class DraftDeck:
             "Q2 地図：コレスポンデンス分析（数量化Ⅲ類）",
             "Q2 国の型：ウォード法のクラスター分析",
             "Q3 劇場公開：差の差（国と週の効果を入れた重回帰）",
-            "Q3 配信：カプラン・マイヤー法、Cox 比例ハザードモデル"])
-        return [title, questions, *main_slides, summary, methods, q1[2], q2[1]]
+            "Q3 配信：カプラン・マイヤー法、Cox 比例ハザードモデル（配信の出し方は3つの群で比べる）"])
+        return [title, questions, *main_slides, q3r[1], summary, methods, q1[2], q2[1]]
 
     def outline(self, slides: list[Slide]) -> str:
         """
