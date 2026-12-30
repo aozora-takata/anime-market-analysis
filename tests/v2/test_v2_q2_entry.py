@@ -62,7 +62,8 @@ def test_clusters_recover_types(tmp_path):
 def test_outputs_and_check(tmp_path):
     q = Q2Entry(config=_config(tmp_path), output_dir=tmp_path)
     out = q.compute({"trends": _trends()})
-    assert set(out) == {"table", "rows", "cols", "inertia", "clusters", "k_stability", "check", "linkage"}
+    assert set(out) == {"table", "rows", "cols", "contrib", "inertia", "clusters", "k_stability", "check", "linkage"}
+    assert out["contrib"].groupby("dim")["contrib"].sum().to_numpy() == pytest.approx([1.0, 1.0])
     assert out["check"]["ari"].iloc[0] == pytest.approx(1.0)  # 確認用の作品も同じ型
     assert out["inertia"]["share"].sum() == pytest.approx(1.0)
     assert (out["rows"]["dim1_lo"] <= out["rows"]["dim1"]).all() and (out["rows"]["dim1"] <= out["rows"]["dim1_hi"]).all()
