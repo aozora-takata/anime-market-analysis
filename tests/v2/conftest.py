@@ -16,7 +16,8 @@ def v2_config(tmp_path):
                  "  entry_labels: {anime: アニメ, manga: マンガ, game: ゲーム, goods: グッズ}}\n"
                  "q3_theatrical: {films: {f1: 作品1}, pre: 12, windows: {w0_3: [0, 3], w4_12: [4, 12]}}\n"
                  "figures: {q2_label_countries: [JP, VN, US], full_year_weeks: 52}\n"
-                 "draft_slides: {chrome: none, top_countries: 2, focus_region: 東アジア, km_weeks: [1, 8]}\n",
+                 "draft_slides: {chrome: none, top_countries: 2, focus_region: 東アジア, km_weeks: [1, 8],\n"
+                 "  title: 題, subtitle: 副題, author: '[氏名]', references: [文献1, 文献2]}\n",
                  encoding="utf-8")
     return Config(p)
 

@@ -79,6 +79,22 @@ draft_slides:              # #6 仮スライド（主張の整理用。本番の
   top_countries: 5         # Q1 で名前を出す国の数（割合の高い順）
   focus_region: 東アジア   # Q3 配信で、残る確率の曲線を詳しく見る地域
   km_weeks: [1, 8]         # その地域で、残る確率を比べる週
+  title: 日本のアニメIPは、どの国で、何をきっかけに広がるのか
+  subtitle: Netflix の Top10・Google 検索・劇場版の公開日で確かめる
+  author: "[氏名]　[大学名]"   # 公開リポジトリなので、名前は Goodnotes で入れる
+  references:              # 参考文献（データの入手元と、手法の文献）
+    - "Netflix Top 10（国別・週間）https://www.netflix.com/tudum/top10"
+    - "Google トレンド https://trends.google.com"
+    - "Box Office Mojo https://www.boxofficemojo.com"
+    - "World Bank, World Development Indicators https://databank.worldbank.org/source/world-development-indicators"
+    - "MyAnimeList https://myanimelist.net"
+    - "Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. Annals of Statistics, 17(3), 1217–1241."
+    - "Papke, L. E., & Wooldridge, J. M. (1996). Econometric methods for fractional response variables with an application to 401(k) plan participation rates. Journal of Applied Econometrics, 11(6), 619–632."
+    - "Greenacre, M. (2017). Correspondence Analysis in Practice (3rd ed.). CRC Press."
+    - "Ward, J. H. (1963). Hierarchical grouping to optimize an objective function. JASA, 58(301), 236–244."
+    - "Cengiz, D., Dube, A., Lindner, A., & Zipperer, B. (2019). The effect of minimum wages on low-wage jobs. QJE, 134(3), 1405–1454."
+    - "Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from incomplete observations. JASA, 53(282), 457–481."
+    - "Cox, D. R. (1972). Regression models and life-tables. JRSS Series B, 34(2), 187–220."
 
 country_names:             # 図・まとめで使う国名（ISO 2文字 → 日本語）。"NO"（ノルウェー）は引用符が要る。NA（ナミビア）は表を読むとき欠損にしない
   JP: 日本
