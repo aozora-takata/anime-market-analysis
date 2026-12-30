@@ -282,8 +282,8 @@ class Q2AxesFigure(Figure):
             ax.set_title(f"第{k + 1}軸（説明割合 {share[dim]:.1f}%）", fontsize=11)
             ax.set_xlabel("寄与率 [%]")
             ax.tick_params(axis="y", length=0)
-        fig.suptitle("地図の軸を作っている入口（括弧は地図の中の向き）", x=0.02, y=1.06, ha="left", fontweight="bold",
-                     color=INK)
+        fig.suptitle("第1,2軸における入口の割合", x=0.02, y=1.06, ha="left", fontweight="bold", color=INK)
+        fig.text(0.98, -0.08, "（）はマップ内の向き", ha="right", va="top", fontsize=9, color=SUB)
         return fig
 
 
