@@ -18,7 +18,7 @@ data/
 | `boxoffice/*.csv` | Box Office Mojo の各作品の国別ページ（THE FIRST SLAM DUNK、ONE PIECE FILM RED、ドラゴンボール超 スーパーヒーロー）を書き写す | 列 `film, market, release, opening, gross` |
 | `wdi/WDICSV.csv` | [世界銀行の一括ダウンロード](https://databank.worldbank.org/data/download/WDI_CSV.zip) を解凍 | 初回の実行時に、使う4指標だけを `wdi_small_2015_2025.csv` に抜き出す |
 | `netflix/all-weeks-countries.tsv` | [Netflix Top 10](https://www.netflix.com/tudum/top10) のページで配っている国別の一覧（TSV） | 列 `country_name, country_iso2, week, category, weekly_rank, show_title, season_title, cumulative_weeks_in_top_10` |
-| `mal_meta/anime_entries.csv` | （入手元を追記する） | MyAnimeList の作品一覧。使う列は `id, title_name, english_name, japanese_name, synonymns, item_type, members, airing_date, studios` |
+| `mal_meta/anime_entries.csv` | Kaggle の [MyAnimeList Scraped Data](https://www.kaggle.com/datasets/hamzaashfaque1999/myanimelist-scraped-data)（作品一覧のファイル。利用者の視聴記録は使わない） | MyAnimeList の作品一覧。使う列は `id, title_name, english_name, japanese_name, synonymns, item_type, members, airing_date, studios` |
 
 ### v2：Netflix の作品に「アニメか」のラベルを付ける（Issue #1）
 
