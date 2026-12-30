@@ -317,7 +317,7 @@ class Q2DendrogramFigure(Figure):
         ax.text(cut, 1.0, f" ここで切ると{k}つの型", color=RED, fontsize=9, va="bottom",
                 transform=ax.get_xaxis_transform())
         ax.set_xlabel("ウォード法による距離")
-        ax.set_title(f"{self.all_cfg['q2_entry']['set_labels'][self.all_cfg['q2_entry']['main_set']]}の入口における国ごとの樹形図")
+        ax.set_title(f"{self.all_cfg['q2_entry']['set_labels'][self.all_cfg['q2_entry']['main_set']]}の入口における国ごとの樹形図", pad=20)  # 赤い文字と重ならないよう上にあける
         ax.spines["left"].set_visible(False)
         ax.tick_params(axis="y", length=0)
         return fig
