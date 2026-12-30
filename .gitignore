@@ -28,6 +28,8 @@ private/
 reports/slides/deck*.pptx
 reports/slides/*.pdf
 reports/slides/theme.json
+reports/slides_v2/*.pdf
+reports/slides_v2/*.html
 node_modules/
 package-lock.json
 

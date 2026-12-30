@@ -1,0 +1,213 @@
+# v2 の分析の設定（コードに数字を直接書かないため）
+
+netflix_labels:            # #1 Netflix Top10 の作品に「アニメか」のラベルを付ける
+  min_members: 10000       # MyAnimeList の登録者がこれ未満の作品との一致は「弱い」とする（無名の同名作品を除くため）
+  min_key_length: 4        # 照合に使う名前の最短の長さ（"OP" のような短い別名での誤一致を防ぐ）
+  type_map:                # Netflix の区分 → 対応する MyAnimeList の種類
+    Films: [Movie]
+    TV: [TV, ONA, OVA, TV Special, Special]
+  review_sheets:           # 人が確かめる表：一致の強さ → 表の名前（ファイルは data/interim/netflix_<名前>.csv）
+    強い: anime_review       # 2026-12-25 確認済み（290件）
+    弱い: anime_review_weak  # 2026-12-25 決定：弱いもすべて確かめる（新しい作品ほど登録者が少なく弱くなるため）
+  review_encodings: [utf-8-sig, cp932, mac_roman]   # 確認用の表を読むときに試す文字コード（Excel で保存すると変わるため）
+  review_key: [mal_id, slots, n_countries, netflix_first_year, category]   # 作品名が文字化けしても行を戻せる、数字の列の組
+  overrides:               # 確認のあとで分かったことによる上書き（作品名 → 判定と理由）
+    Viral Hit: {is_anime: false, reason: "Top10 の64件のうち63件が2026年の実写版（全話一括）。アニメ版は2024-07の日本1件だけ（2026-12-29 決定、#13）"}
+
+q1_anime_share:            # #2 Q1 どの国で、日本のアニメはよく見られているか（Netflix Top10）
+  category: TV             # 数える枠（映画の枠はアニメが 0.2% しかないので外す）
+  block_weeks: 13          # ブロック・ブートストラップの1まとまり（13週＝3か月）
+  n_boot: 2000             # ブートストラップの回数
+  ci: 0.95                 # 区間の幅
+  regression_exclude: [JP, RU]   # 回帰から外す国：日本（本国）、ロシア（2022年に撤退し35週しかない）
+  regions:                 # 地域の分け方（年別の割合を地域ごとに並べるため）。"NO"（ノルウェー）は引用符が要る（無いと YAML が false と読む）
+    東アジア: [JP, KR, TW, HK]
+    東南アジア: [VN, TH, ID, PH, MY, SG]
+    南アジア: [IN, PK, BD, LK, MV]
+    中東・北アフリカ: [SA, AE, EG, QA, KW, BH, OM, JO, LB, IL, MA, TR]
+    サブサハラ: [NG, KE, ZA, MU, RE]
+    欧州: [GB, DE, FR, ES, IT, NL, BE, AT, CH, IE, PT, SE, "NO", DK, FI, IS, PL, CZ, SK, HU, RO, BG, GR, HR, SI, RS, LT, LV, EE, LU, MT, CY, UA, RU]
+    北米: [US, CA]
+    中南米: [MX, BR, AR, CL, CO, PE, EC, BO, PY, UY, VE, GT, HN, SV, NI, CR, PA, DO, JM, TT, BS, GP, MQ]
+    オセアニア: [AU, NZ, NC]
+  regression_predictors:   # 回帰の説明変数（列 → 変換）。結果は「この変化でオッズが何倍か」で読む
+    log2_gdp_pc: {column: gdp_pc, transform: log2, scale: 1, label: 1人当たりGDP が2倍}
+    internet_10pt: {column: internet_pct, transform: none, scale: 10, label: ネット利用率が10ポイント高い}
+    age_0_14_10pt: {column: age_0_14_pct, transform: none, scale: 10, label: 0〜14歳の割合が10ポイント高い}
+
+q2_entry:                  # #3 Q2 国によって、作品の入口（アニメ・マンガ・ゲーム・グッズ）は違うか（Google トレンド）
+  main_set: forms_one_piece      # 地図と型を作る作品（国が多い）
+  check_set: forms_dragon_ball   # 同じ手順で型がそろうかを確かめる作品
+  entries:                 # 入口 → 足し合わせる検索の語（グッズ＝カード＋フィギュア）
+    anime: [anime]
+    manga: [manga]
+    game: [game]
+    goods: [card, figure]
+  entry_labels: {anime: アニメ, manga: マンガ, game: ゲーム, goods: グッズ}
+  n_boot: 1000             # 15回の取得を引き直す回数
+  ci: 0.95                 # 区間の幅
+  k_candidates: [2, 3, 4, 5, 6]   # 型の数の候補（それぞれの安定性を表に出す）
+  n_clusters: 2            # 型の数（2026-12-29 決定：樹形図でいちばん大きく分かれ、ドラゴンボールでもそろう）
+  name_lift: 1.15          # 型の名前に入れる入口：全体の平均より15%以上多い入口（多い順に並べる）。1.1 だとゲーム（1.12倍）がぎりぎり入るので 1.15（2026-12-29 決定）
+  set_labels: {forms_one_piece: ONE PIECE, forms_dragon_ball: ドラゴンボール}   # 図・まとめに書く作品名
+
+q3_theatrical:             # #5 Q3 劇場公開は、検索をどれだけ・いつまで動かすか（国ごとに公開日がずれることを使う）
+  films: {one_piece: ONE PIECE FILM RED, dragon_ball: ドラゴンボール超 スーパーヒーロー, slam_dunk: THE FIRST SLAM DUNK}
+  pre: 12                  # 公開前の基準の週の数（この平均を0とする）
+  post: 26                 # 公開後に見る週の数
+  windows: {w0_3: [0, 3], w4_12: [4, 12], w13_26: [13, 26]}   # 効果をまとめる区切り（v1 と同じ）
+  weekly_ref: [-12, -5]    # 週ごとの効果の基準の週（公開前4週から動き出していないかを見るため、直前4週は基準に入れない）
+  exclude: [JP, KR, CN]    # 本国と、Google が主でない国
+  n_perm: 1000             # 公開日を国のあいだで入れ替える回数（並べ替え検定）
+  ci: 0.95
+
+q3_streaming:              # #5 Q3 アニメは、ほかの番組より Netflix の Top10 に長く残るか（生存時間解析）
+  category: TV             # 数える枠
+  km_max_weeks: 20         # 残る確率の曲線を出す週の上限
+  cox_min_spells: 20       # Cox モデルを当てる地域の条件：アニメとアニメでない作品の滞在がそれぞれこの数以上
+  ci: 0.95
+
+q3_release:                # #13 配信の出し方（毎週・一挙）で、アニメが Top10 に残る長さは変わるか
+  groups: {other: アニメでない作品, weekly: 毎週配信のアニメ, batch: 一挙配信のアニメ}   # 比べる群（other が基準）
+
+release_format:            # #13 アニメのシーズンごとの配信の出し方（毎週配信・一挙配信）のラベル
+  min_rows: 5              # 確認の対象：Top10 に入った回数（国 × 週）がこの数以上のシーズン
+  decisions: [weekly, batch, unknown]   # weekly＝毎週1話ずつ、batch＝一度に全話（または数話ずつまとめて）、unknown＝分からない
+
+draft_slides:              # #6 仮スライド（主張の整理用。本番のスライドは Goodnotes で作る）
+  chrome: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome   # PDF にするブラウザ
+  top_countries: 5         # Q1 で名前を出す国の数（割合の高い順）
+  focus_region: 東アジア   # Q3 配信で、残る確率の曲線を詳しく見る地域
+  km_weeks: [1, 8]         # その地域で、残る確率を比べる週
+  title: 日本のアニメIPは、どの国で、何をきっかけに広がるのか
+  subtitle: Netflix の Top10・Google 検索・劇場版の公開日で確かめる
+  author: "[氏名]　[大学名]"   # 公開リポジトリなので、名前は Goodnotes で入れる
+  references:              # 参考文献（データの入手元と、手法の文献）
+    - "Netflix Top 10（国別・週間）https://www.netflix.com/tudum/top10"
+    - "Google トレンド https://trends.google.com"
+    - "Box Office Mojo https://www.boxofficemojo.com"
+    - "World Bank, World Development Indicators https://databank.worldbank.org/source/world-development-indicators"
+    - "MyAnimeList https://myanimelist.net"
+    - "Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. Annals of Statistics, 17(3), 1217–1241."
+    - "Papke, L. E., & Wooldridge, J. M. (1996). Econometric methods for fractional response variables with an application to 401(k) plan participation rates. Journal of Applied Econometrics, 11(6), 619–632."
+    - "Greenacre, M. (2017). Correspondence Analysis in Practice (3rd ed.). CRC Press."
+    - "Ward, J. H. (1963). Hierarchical grouping to optimize an objective function. JASA, 58(301), 236–244."
+    - "Cengiz, D., Dube, A., Lindner, A., & Zipperer, B. (2019). The effect of minimum wages on low-wage jobs. QJE, 134(3), 1405–1454."
+    - "Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from incomplete observations. JASA, 53(282), 457–481."
+    - "Cox, D. R. (1972). Regression models and life-tables. JRSS Series B, 34(2), 187–220."
+
+country_names:             # 図・まとめで使う国名（ISO 2文字 → 日本語）。"NO"（ノルウェー）は引用符が要る。NA（ナミビア）は表を読むとき欠損にしない
+  JP: 日本
+  KR: 韓国
+  TW: 台湾
+  HK: 香港
+  VN: ベトナム
+  TH: タイ
+  ID: インドネシア
+  PH: フィリピン
+  MY: マレーシア
+  SG: シンガポール
+  IN: インド
+  PK: パキスタン
+  BD: バングラデシュ
+  LK: スリランカ
+  MV: モルディブ
+  SA: サウジアラビア
+  AE: アラブ首長国連邦
+  EG: エジプト
+  QA: カタール
+  KW: クウェート
+  BH: バーレーン
+  OM: オマーン
+  JO: ヨルダン
+  LB: レバノン
+  IL: イスラエル
+  MA: モロッコ
+  TR: トルコ
+  NG: ナイジェリア
+  KE: ケニア
+  ZA: 南アフリカ
+  MU: モーリシャス
+  RE: レユニオン
+  GB: 英国
+  DE: ドイツ
+  FR: フランス
+  ES: スペイン
+  IT: イタリア
+  NL: オランダ
+  BE: ベルギー
+  AT: オーストリア
+  CH: スイス
+  IE: アイルランド
+  PT: ポルトガル
+  SE: スウェーデン
+  "NO": ノルウェー
+  DK: デンマーク
+  FI: フィンランド
+  IS: アイスランド
+  PL: ポーランド
+  CZ: チェコ
+  SK: スロバキア
+  HU: ハンガリー
+  RO: ルーマニア
+  BG: ブルガリア
+  GR: ギリシャ
+  HR: クロアチア
+  SI: スロベニア
+  RS: セルビア
+  LT: リトアニア
+  LV: ラトビア
+  EE: エストニア
+  LU: ルクセンブルク
+  MT: マルタ
+  CY: キプロス
+  UA: ウクライナ
+  RU: ロシア
+  US: 米国
+  CA: カナダ
+  MX: メキシコ
+  BR: ブラジル
+  AR: アルゼンチン
+  CL: チリ
+  CO: コロンビア
+  PE: ペルー
+  EC: エクアドル
+  BO: ボリビア
+  PY: パラグアイ
+  UY: ウルグアイ
+  VE: ベネズエラ
+  GT: グアテマラ
+  HN: ホンジュラス
+  SV: エルサルバドル
+  NI: ニカラグア
+  CR: コスタリカ
+  PA: パナマ
+  DO: ドミニカ共和国
+  JM: ジャマイカ
+  TT: トリニダード・トバゴ
+  BS: バハマ
+  GP: グアドループ
+  MQ: マルティニーク
+  AU: オーストラリア
+  NZ: ニュージーランド
+  NC: ニューカレドニア
+  CN: 中国
+  DZ: アルジェリア
+  IR: イラン
+  KH: カンボジア
+  KZ: カザフスタン
+  LA: ラオス
+  MM: ミャンマー
+  NP: ネパール
+  PR: プエルトリコ
+  SH: セントヘレナ
+  TN: チュニジア
+  NA: ナミビア
+
+figures:                   # v2 の図（reports/figures/v2_*.png）
+  q1_share_top_n: 25       # 国別の割合の図に並べる国の数（割合の高い順）
+  q1_highlight_regions: [東アジア, 東南アジア]   # 地域×年の図で赤・濃い灰で目立たせる地域
+  q2_label_countries: [JP, US, GB, FR, DE, HK, TW, KR, CN, VN, IN, SA, EG, NG, ZA, BR, MX]   # 地図で名前を書く国
+  q3_perm_window: w0_3      # 並べ替え検定の図に使う区切り
+  q3_km_regions: [全体, 東アジア, 欧州]   # 残る確率の図に並べる地域
+  full_year_weeks: 52      # これより週が少ない年は、軸に週の数を書く（1年分に満たない年）
