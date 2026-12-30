@@ -134,7 +134,8 @@ class CorrespondenceAnalysis:
     割合の似た行どうし・その行で多い列が近くに並ぶ地図を作る。
 
     入力：なし（fit() に表を渡す）
-    出力：fit() のあと、row_coords・col_coords（主座標）、eigenvalues（各軸の固有値＝慣性）、inertia_share（各軸の説明割合）
+    出力：fit() のあと、row_coords・col_coords（主座標）、eigenvalues（各軸の固有値＝慣性）、inertia_share（各軸の説明割合）、
+          col_contrib（各軸を作っている列の割合＝寄与率。軸ごとに合計1）
     """
 
     def fit(self, table: pd.DataFrame) -> CorrespondenceAnalysis:
@@ -142,7 +143,7 @@ class CorrespondenceAnalysis:
         標準化した残差の特異値分解で、行と列の主座標を求める。
 
         入力：table — 行 × 列の、0以上の数の表（行の名前と列の名前を軸の点の名前に使う）
-        出力：自分自身（row_coords, col_coords, eigenvalues, inertia_share を持つ）。行か列の合計が0なら ValueError
+        出力：自分自身（row_coords, col_coords, eigenvalues, inertia_share, col_contrib を持つ）。行か列の合計が0なら ValueError
         """
         n = table.to_numpy(dtype=float)
         if (n < 0).any() or (n.sum(axis=1) == 0).any() or (n.sum(axis=0) == 0).any():
@@ -161,6 +162,8 @@ class CorrespondenceAnalysis:
         self.col_coords = pd.DataFrame(v * sv / np.sqrt(c)[:, None], index=table.columns, columns=dims)
         self.eigenvalues = sv**2
         self.inertia_share = self.eigenvalues / self.eigenvalues.sum()
+        # 寄与率：列の重み × 座標の2乗 ÷ 固有値（その軸の広がりのうち、その列が作る割合）
+        self.col_contrib = self.col_coords.pow(2).mul(c, axis=0) / self.eigenvalues
         return self
 
 

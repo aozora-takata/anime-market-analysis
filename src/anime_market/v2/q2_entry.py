@@ -169,6 +169,7 @@ class Q2Entry(Analysis):
         出力：{"table": 国 × 入口の平均（列 country, anime, manga, game, goods, n_windows）,
                "rows": 国の点（列 country, dim1, dim1_lo, dim1_hi, dim2, dim2_lo, dim2_hi, cluster, type）,
                "cols": 入口の点（列 entry, label, dim1, dim2）,
+               "contrib": 軸を作っている入口の割合（列 dim, entry, label, contrib, coord。contrib は軸ごとに合計1）,
                "inertia": 軸ごとの説明割合（列 dim, eigenvalue, share）,
                "clusters": 型（name_types() の表に列 jaccard を足したもの）,
                "k_stability": 型の数ごとの安定性（列 k, ari_median, ari_lo, ari_hi）,
@@ -190,11 +191,18 @@ class Q2Entry(Analysis):
             ["country", "dim1", "dim1_lo", "dim1_hi", "dim2", "dim2_lo", "dim2_hi", "cluster", "type"]]
         cols = ca.col_coords[["dim1", "dim2"]].rename_axis("entry").reset_index()
         cols.insert(1, "label", cols["entry"].map(self.cfg["entry_labels"]))
+        contrib = (ca.col_contrib[["dim1", "dim2"]].rename_axis("entry").reset_index()
+                   .melt(id_vars="entry", var_name="dim", value_name="contrib"))
+        coord = ca.col_coords[["dim1", "dim2"]].rename_axis("entry").reset_index().melt(
+            id_vars="entry", var_name="dim", value_name="coord")
+        contrib = contrib.merge(coord, on=["entry", "dim"])
+        contrib.insert(2, "label", contrib["entry"].map(self.cfg["entry_labels"]))
+        contrib = contrib[["dim", "entry", "label", "contrib", "coord"]]
         inertia = pd.DataFrame({"dim": ca.row_coords.columns, "eigenvalue": ca.eigenvalues,
                                 "share": ca.inertia_share})
         link = pd.DataFrame(ward.linkage, columns=["left", "right", "height", "size"])
         return {"table": table.rename_axis("country").reset_index(), "rows": rows, "cols": cols,
-                "inertia": inertia, "clusters": types, "k_stability": stab,
+                "contrib": contrib, "inertia": inertia, "clusters": types, "k_stability": stab,
                 "check": self.check(trends, clusters), "linkage": link}
 
 

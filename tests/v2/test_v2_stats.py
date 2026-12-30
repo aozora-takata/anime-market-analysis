@@ -135,6 +135,12 @@ def test_ca_transition_formula():
     assert profiles @ std_cols == pytest.approx(ca.row_coords.to_numpy())
 
 
+def test_ca_col_contrib_sums_to_one():
+    ca = CorrespondenceAnalysis().fit(_ca_table())
+    assert ca.col_contrib.sum().to_numpy() == pytest.approx([1.0, 1.0])  # 軸ごとに寄与率の合計は1
+    assert (ca.col_contrib >= 0).all().all()
+
+
 def test_ward_splits_separated_groups():
     x = pd.DataFrame({"d1": [0, 0.1, 5, 5.1, 10, 10.1], "d2": [0, 0.1, 0, 0.1, 0, 0.1]}, index=list("ABCDEF"))
     labels = WardClustering().fit(x).cut(3)

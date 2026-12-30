@@ -8,6 +8,7 @@ from anime_market.v2.base import Config
 from anime_market.v2.figures import (
     Q1RegionYearFigure,
     Q1ShareFigure,
+    Q2AxesFigure,
     Q2DendrogramFigure,
     Q2MapFigure,
     Q3CoxFigure,
@@ -95,11 +96,14 @@ def _q2_tables():
     inertia = pd.DataFrame({"dim": ["dim1", "dim2"], "share": [0.8, 0.2]})
     link = WardClustering().fit(rows.set_index("country")[["dim1", "dim2"]]).linkage
     linkage = pd.DataFrame(link, columns=["left", "right", "height", "size"])
-    return {"rows": rows, "cols": cols, "inertia": inertia, "linkage": linkage}
+    contrib = pd.DataFrame({"dim": ["dim1", "dim1", "dim2", "dim2"], "label": ["アニメ", "グッズ"] * 2,
+                            "contrib": [0.2, 0.8, 0.6, 0.4], "coord": [-0.3, 0.6, 0.1, -0.1]})
+    return {"rows": rows, "cols": cols, "inertia": inertia, "linkage": linkage, "contrib": contrib}
 
 
 def test_q2_figures_save_png(tmp_path):
-    for cls, name in [(Q2MapFigure, "v2_q2_map.png"), (Q2DendrogramFigure, "v2_q2_dendrogram.png")]:
+    for cls, name in [(Q2MapFigure, "v2_q2_map.png"), (Q2AxesFigure, "v2_q2_axes.png"),
+                      (Q2DendrogramFigure, "v2_q2_dendrogram.png")]:
         f = cls(config=_q2_config(tmp_path), output_dir=tmp_path)
         assert f.save(f.draw(_q2_tables())).name == name
 

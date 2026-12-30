@@ -157,8 +157,8 @@ class Q1ShareFigure(Figure):
             ax.text(hi + 0.6, yi, f"{s:.1f}%", va="center", fontsize=9, color=INK)
         ax.set_yticks(list(y), r["label"], fontsize=10)
         ax.set_xlim(0, r["hi"].max() * 1.15)
-        ax.set_xlabel("TV の Top10 の枠のうち日本のアニメの割合[%]　線は95%区間")
-        ax.set_title(f"日本のアニメはどの国でよく見られているか（上位{len(r)}か国）")
+        ax.set_xlabel("日本アニメの割合 [%]")
+        ax.set_title("TV（Top10）における日本アニメの割合")
         ax.tick_params(axis="y", length=0)
         return fig
 
@@ -200,8 +200,9 @@ class Q1RegionYearFigure(Figure):
         ax.set_xticks(d.index, [f"{y}\n（{weeks[y]}週）" if weeks[y] < self.cfg["full_year_weeks"] else str(y)
                                 for y in d.index])
         ax.set_xlim(d.index[0] - 0.2, d.index[-1] + 1.2)
-        ax.set_ylabel("日本のアニメの割合[%]")
-        ax.set_title("地域ごとの日本のアニメの割合（TV の Top10）")
+        ax.set_xlabel("期間 [年]")
+        ax.set_ylabel("日本アニメの割合 [%]")
+        ax.set_title("地域ごとの日本アニメの割合")
         return fig
 
 
@@ -244,8 +245,45 @@ class Q2MapFigure(Figure):
         ax.set_xlabel(f"第1軸（説明割合 {share['dim1']:.1f}%）")
         ax.set_ylabel(f"第2軸（説明割合 {share['dim2']:.1f}%）")
         ax.set_aspect("equal", adjustable="datalim")
-        ax.set_title(f"国と入口の地図（{q2['set_labels'][q2['main_set']]} の検索 {len(rows)}か国）")
+        ax.set_title(f"{q2['set_labels'][q2['main_set']]}の検索における国×入口 マップ")
         ax.legend(frameon=False, fontsize=9, loc="best")
+        return fig
+
+
+class Q2AxesFigure(Figure):
+    """
+    Q2：地図の第1軸・第2軸を、どの入口が作っているか（寄与率）。地図の正の側（右・上）にある入口は赤、負の側は灰色。
+
+    入力：表 q2_entry_contrib（列 dim, label, contrib, coord）、q2_entry_inertia（列 dim, share）
+    出力：reports/figures/v2_q2_axes.png
+    """
+
+    name = "v2_q2_axes"
+    tables = {"contrib": "q2_entry_contrib", "inertia": "q2_entry_inertia"}
+    sides = {"dim1": ("右", "左"), "dim2": ("上", "下")}  # 軸ごとの、地図の正の側・負の側
+
+    def plot(self, tables: dict[str, pd.DataFrame]) -> MplFigure:
+        """
+        軸ごとに1枚ずつ、入口の寄与率を横棒で描き、棒の先に地図のどちらの側にあるかを書く。
+
+        入力：tables — {"contrib": 寄与率の表, "inertia": 軸ごとの説明割合}
+        出力：matplotlib の図
+        """
+        c, share = tables["contrib"], tables["inertia"].set_index("dim")["share"] * 100
+        fig, axes = plt.subplots(1, 2, figsize=(8, 3), sharex=True)
+        for k, (ax, dim) in enumerate(zip(axes, ["dim1", "dim2"], strict=True)):
+            g = c[c["dim"] == dim].sort_values("contrib")
+            pct = g["contrib"] * 100
+            ax.barh(g["label"], pct, color=[RED if v > 0 else MID for v in g["coord"]])
+            pos, neg = self.sides[dim]
+            for y, (v, coord) in enumerate(zip(pct, g["coord"], strict=True)):
+                ax.text(v + 1.5, y, f"{v:.0f}%（{pos if coord > 0 else neg}）", va="center", fontsize=9, color=INK)
+            ax.set_xlim(0, 115)
+            ax.set_title(f"第{k + 1}軸（説明割合 {share[dim]:.1f}%）", fontsize=11)
+            ax.set_xlabel("寄与率 [%]")
+            ax.tick_params(axis="y", length=0)
+        fig.suptitle("地図の軸を作っている入口（括弧は地図の中の向き）", x=0.02, y=1.06, ha="left", fontweight="bold",
+                     color=INK)
         return fig
 
 
@@ -278,8 +316,8 @@ class Q2DendrogramFigure(Figure):
         ax.axvline(cut, color=RED, lw=1.2, ls="--")
         ax.text(cut, 1.0, f" ここで切ると{k}つの型", color=RED, fontsize=9, va="bottom",
                 transform=ax.get_xaxis_transform())
-        ax.set_xlabel("まとめたときの距離（ウォード法）")
-        ax.set_title("国の樹形図")
+        ax.set_xlabel("ウォード法による距離")
+        ax.set_title(f"{self.all_cfg['q2_entry']['set_labels'][self.all_cfg['q2_entry']['main_set']]}の入口における国ごとの樹形図")
         ax.spines["left"].set_visible(False)
         ax.tick_params(axis="y", length=0)
         return fig
@@ -315,8 +353,8 @@ class Q3TheatricalFigure(Figure):
             ax.axvline(0, color=SUB, lw=0.8, ls="--")
             ax.set_title(f"{label}\n{int(n_events[film])}か国の公開", fontsize=10)
             ax.set_xlabel("公開からの週")
-        np.atleast_1d(axes)[0].set_ylabel("対照の国との差[%]")
-        fig.suptitle("劇場公開の前後の検索（点線が公開の週）", x=0.02, y=1.1, ha="left", fontweight="bold",
+        np.atleast_1d(axes)[0].set_ylabel("対照国との差 [%]")
+        fig.suptitle("劇場公開前後の検索の変化（点線は公開の週）", x=0.02, y=1.1, ha="left", fontweight="bold",
                      color=INK)
         return fig
 
@@ -456,10 +494,10 @@ class Q3ReleaseSurvivalFigure(Figure):
                 ax.fill_between(g["t"], g["lo"] * 100, g["hi"] * 100, step="post", color=color, alpha=0.12, lw=0)
                 ax.step(g["t"], g["surv"] * 100, where="post", color=color, lw=2, ls=ls, label=g["label"].iloc[0])
             ax.set_title(region, fontsize=11)
-            ax.set_xlabel("Top10 に入ってからの週")
-        np.atleast_1d(axes)[0].set_ylabel("残る確率[%]")
+            ax.set_xlabel("Top10に入ってからの週")
+        np.atleast_1d(axes)[0].set_ylabel("Top10に残る確率 [%]")
         np.atleast_1d(axes)[0].legend(frameon=False, fontsize=9)
-        fig.suptitle("毎週配信と一挙配信で Top10 に残る長さは変わるか", x=0.02, y=1.04, ha="left", fontweight="bold",
+        fig.suptitle("毎週/一挙配信におけるカプラン・マイヤー曲線", x=0.02, y=1.04, ha="left", fontweight="bold",
                      color=INK)
         return fig
 
@@ -499,14 +537,14 @@ class Q3ReleaseCoxFigure(Figure):
         ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())  # 対数の目盛りの補助の数字を出さない
         ax.set_yticks(range(len(regions)), regions)
         ax.tick_params(axis="y", length=0)
-        ax.set_xlabel("ハザード比（左 長く残る　右 早く抜ける）")
-        ax.set_title("配信の出し方ごとの Top10 からの抜けやすさ（アニメでない作品＝1）")
+        ax.set_xlabel("ハザード比（左：長く残る　右：早く抜ける）")
+        ax.set_title("配信の出し方によるTop10からの抜けやすさ（アニメでない作品＝1）")
         ax.legend(frameon=False, fontsize=9, loc="lower right")
         return fig
 
 
 if __name__ == "__main__":
-    for figure in (Q1ShareFigure(), Q1RegionYearFigure(), Q2MapFigure(), Q2DendrogramFigure(),
+    for figure in (Q1ShareFigure(), Q1RegionYearFigure(), Q2MapFigure(), Q2AxesFigure(), Q2DendrogramFigure(),
                    Q3TheatricalFigure(), Q3PermutationFigure(), Q3SurvivalFigure(), Q3CoxFigure(),
                    Q3ReleaseSurvivalFigure(), Q3ReleaseCoxFigure()):
         print(f"written: {figure.run()}")  # コマンドとして実行したときの表示だけ
