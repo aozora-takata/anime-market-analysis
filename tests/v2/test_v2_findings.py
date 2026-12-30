@@ -39,6 +39,15 @@ def test_q3_section_has_numbers_from_tables(v2_config, v2_tables):
 
 
 
+def test_q3_release_section_has_numbers_from_tables(v2_config, v2_tables):
+    text = FindingsV2(config=v2_config).q3_release(v2_tables)
+    assert "毎週配信のアニメ 51作品・一挙配信のアニメ 54作品" in text and "345（138作品）は使わない" in text
+    assert "毎週配信のアニメの 2.72倍 抜けやすい（2.14〜3.45、p < 0.001）" in text
+    assert "| 全体 | 1,245／1,105 | 30.2%／1.2%／16.2% | 0.84（0.72〜0.98） | 2.28（1.91〜2.73） | 2.72（2.14〜3.45） |" in text
+    assert "| 北米 | 5／8 | 0.0%／0.0%／10.2% | — | — | — |" in text
+    assert "違いがある」にとどめる" in text  # 因果とまでは言わない
+
+
 def test_signed_and_p_text():
     assert signed(-0.3) == "±0" and signed(71.4) == "+71" and signed(-4.2) == "-4"
     assert p_text(0.0004) == "< 0.001" and p_text(0.012) == "0.012" and p_text(0.012, eq=True) == "= 0.012"

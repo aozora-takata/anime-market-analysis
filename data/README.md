@@ -28,4 +28,10 @@ data/
 2. 両方の確認用の表の `decision` に、作品ごとに `TRUE`（アニメ）／`FALSE` を入れる。基準は「日本のスタジオが作ったアニメ（原作の国は問わない）」
 3. `.venv/bin/python -m anime_market.v2.anime_labels` で、`config/netflix_anime_labels.csv` を作る
 
+アニメのシーズンごとの配信の出し方（#13）のラベルは `config/netflix_release_labels.csv`（列 `show_title, season_title, release`）にあり、GitHub に上げています。作り直すときは次の順に実行します。
+
+1. `.venv/bin/python -m anime_market.v2.release_labels` で、Top10（TV）に5回以上入ったアニメのシーズンの確認用の表（`data/interim/netflix_release_review.csv`）と、題名の控え（`netflix_release_candidates.csv`）を作る。判定が入った確認用の表は上書きしない
+2. 確認用の表の `decision` に、シーズンごとに `weekly`（毎週1話ずつ配信）／`batch`（一度に全話、または数話ずつまとめて配信）／`unknown`（分からない）を入れる。日本だけ出し方が違うシーズン（例：日本は毎週、日本以外は放送が終わってから全話）は、`decision` に日本以外、`decision_jp` に日本の出し方を入れる（空欄なら日本も同じ）。気づいたことは `note` に書く
+3. `.venv/bin/python -m anime_market.v2.release_labels --build` で、`config/netflix_release_labels.csv`（列 `show_title, season_title, release, release_jp`）を作る（題名は `id` で控えの表に戻すので、Excel で文字化けしても大丈夫）
+
 `make all`（または `python scripts/run_all.py`）で、`data/processed/` と `reports/` が作られます。

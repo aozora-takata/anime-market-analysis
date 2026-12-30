@@ -13,7 +13,8 @@ TABLES = {"share": "q1_anime_share_share", "region_year": "q1_anime_share_region
           "q2_clusters": "q2_entry_clusters", "q2_cols": "q2_entry_cols", "q2_inertia": "q2_entry_inertia",
           "q2_k": "q2_entry_k_stability", "q2_check": "q2_entry_check", "q2_table": "q2_entry_table",
           "q3_bins": "q3_theatrical_bins", "q3_weekly": "q3_theatrical_weekly", "q3_perm": "q3_theatrical_perm",
-          "q3_summary": "q3_streaming_spells_summary", "q3_cox": "q3_streaming_cox"}
+          "q3_summary": "q3_streaming_spells_summary", "q3_cox": "q3_streaming_cox",
+          "q3r_summary": "q3_release_summary", "q3r_cox": "q3_release_cox", "q3r_groups": "q3_release_groups"}
 
 
 def pct(v: float) -> str:
@@ -236,6 +237,51 @@ class FindingsV2:
               "（比例ハザードの仮定が成り立たない）"]
         return "\n".join(L)
 
+    def q3_release(self, t: dict[str, pd.DataFrame]) -> str:
+        """
+        Q3 の配信の出し方（毎週配信・一挙配信）の節を作る。
+
+        入力：t — {"q3r_summary": 地域 × 群 の残る確率, "q3r_cox": ハザード比, "q3r_groups": 群ごとの滞在の数}
+        出力：Markdown の文字列
+        """
+        summ = t["q3r_summary"].set_index(["region", "group"])
+        cox = t["q3r_cox"].set_index(["region", "term"])
+        n = t["q3r_groups"].set_index("group")
+
+        def hr(region: str, term: str) -> str:
+            if (region, term) not in cox.index:
+                return "—"
+            r = cox.loc[(region, term)]
+            return f"{r['hr']:.2f}（{r['hr_lo']:.2f}〜{r['hr_hi']:.2f}）"
+
+        def surv(region: str, group: str) -> str:
+            return f"{summ.loc[(region, group), 'surv_4'] * 100:.1f}%" if (region, group) in summ.index else "—"
+
+        def count(region: str, group: str) -> int:
+            return int(summ.loc[(region, group), "n_spells"]) if (region, group) in summ.index else 0
+
+        a = cox.loc[("全体", "batch_vs_weekly")]
+        L = ["### 配信の出し方（毎週配信・一挙配信）で、Top10 に残る長さは変わるか（#13）", "",
+             "上の滞在のうちアニメの滞在を、滞在の最初の週のシーズンの出し方で分けた"
+             "（`config/netflix_release_labels.csv`。日本だけ出し方が違うシーズンは日本の値を使う）。"
+             f"毎週配信のアニメ {int(n.loc['weekly', 'n_titles'])}作品・一挙配信のアニメ "
+             f"{int(n.loc['batch', 'n_titles'])}作品。出し方が分からないアニメの滞在 "
+             f"{int(n.loc['unknown', 'n_spells']):,}（{int(n.loc['unknown', 'n_titles'])}作品）は使わない。"
+             "比べ方は上と同じ Cox モデルで、アニメでない作品を1とする。", "",
+             f"- 全体：一挙配信のアニメは、毎週配信のアニメの {a['hr']:.2f}倍 抜けやすい"
+             f"（{a['hr_lo']:.2f}〜{a['hr_hi']:.2f}、p {p_text(a['p'], eq=True)}）", "",
+             "| 地域 | 滞在の数（毎週／一挙） | 4週を超えて残る確率（毎週／一挙／アニメでない） "
+             "| ハザード比 毎週 | ハザード比 一挙 | 一挙 ÷ 毎週 |",
+             "|---|---|---|---|---|---|"]
+        for region in summ.index.get_level_values("region").unique():
+            L.append(f"| {region} | {count(region, 'weekly'):,}／{count(region, 'batch'):,} | "
+                     f"{surv(region, 'weekly')}／{surv(region, 'batch')}／{surv(region, 'other')} | "
+                     f"{hr(region, 'weekly')} | {hr(region, 'batch')} | {hr(region, 'batch_vs_weekly')} |")
+        L += ["", "- 注意：出し方は作品ごとに配信する側が決めていて、無作為ではない。"
+              "このため「出し方を変えれば残る長さが変わる」とまでは言えず、「出し方によって残る長さに違いがある」にとどめる",
+              "- 3つの群のどれかの滞在が少ない地域は、ハザード比を求めない（—）"]
+        return "\n".join(L)
+
     def build(self, t: dict[str, pd.DataFrame]) -> str:
         """
         まとめ全体（見出し・注意書き・各節）を作る。
@@ -247,7 +293,7 @@ class FindingsV2:
                 "> このファイルは `python -m anime_market.v2.findings` で結果の表から自動で作っています。手で書き換えないでください。",
                 "> データ：Netflix Top10（国別・週間）、世界銀行 WDI、Google トレンド（地域別の比較・15回の取得）。"
                 "アニメかどうかは `config/netflix_anime_labels.csv`。", ""]
-        return "\n".join(head) + "\n" + "\n\n".join([self.q1(t), self.q2(t), self.q3(t)]) + "\n"
+        return "\n".join(head) + "\n" + "\n\n".join([self.q1(t), self.q2(t), self.q3(t), self.q3_release(t)]) + "\n"
 
     def run(self) -> Path:
         """

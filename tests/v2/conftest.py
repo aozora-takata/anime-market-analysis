@@ -16,7 +16,8 @@ def v2_config(tmp_path):
                  "  entry_labels: {anime: アニメ, manga: マンガ, game: ゲーム, goods: グッズ}}\n"
                  "q3_theatrical: {films: {f1: 作品1}, pre: 12, windows: {w0_3: [0, 3], w4_12: [4, 12]}}\n"
                  "figures: {q2_label_countries: [JP, VN, US], full_year_weeks: 52}\n"
-                 "draft_slides: {chrome: none, top_countries: 2, focus_region: 東アジア, km_weeks: [1, 8]}\n",
+                 "draft_slides: {chrome: none, top_countries: 2, focus_region: 東アジア, km_weeks: [1, 8],\n"
+                 "  title: 題, subtitle: 副題, author: '[氏名]', references: [文献1, 文献2]}\n",
                  encoding="utf-8")
     return Config(p)
 
@@ -56,5 +57,16 @@ def v2_tables():
                                   "hr_lo": [1.107, 0.86, 2.25], "hr_hi": [1.575, 1.21, 3.79], "p": [0.002, 0.819, 1e-5],
                                   "n_spells": [80192, 2888, 29023], "n_anime": [2740, 569, 218]}),
           "q3_km": pd.DataFrame({"region": "東アジア", "is_anime": [True] * 3 + [False] * 3, "t": [0, 1, 8] * 2,
-                                 "surv": [1.0, 0.58, 0.13, 1.0, 0.72, 0.09]})}
+                                 "surv": [1.0, 0.58, 0.13, 1.0, 0.72, 0.09]}),
+          "q3r_summary": pd.DataFrame({"region": ["全体"] * 3 + ["北米"] * 3, "group": ["other", "weekly", "batch"] * 2,
+                                       "n_spells": [77497, 1245, 1105, 2020, 5, 8],
+                                       "surv_4": [0.162, 0.302, 0.012, 0.102, 0.0, 0.0]}),
+          "q3r_cox": pd.DataFrame({"region": ["全体"] * 3 + ["東アジア"] * 3 + ["欧州"] * 3,
+                                   "term": ["weekly", "batch", "batch_vs_weekly"] * 3,
+                                   "hr": [0.839, 2.283, 2.720, 0.658, 2.151, 3.271, 2.240, 3.288, 1.468],
+                                   "hr_lo": [0.718, 1.909, 2.143, 0.548, 1.799, 2.557, 1.424, 2.403, 0.851],
+                                   "hr_hi": [0.980, 2.730, 3.453, 0.790, 2.573, 4.184, 3.526, 4.501, 2.531],
+                                   "p": [0.027, 1e-19, 2e-16, 7e-6, 5e-17, 4e-21, 5e-4, 1e-13, 0.168]}),
+          "q3r_groups": pd.DataFrame({"group": ["batch", "other", "unknown", "weekly"],
+                                      "n_spells": [1105, 77497, 345, 1245], "n_titles": [54, 3412, 138, 51]})}
     return {"share": share, "region_year": region_year, "regression": regression, **q2, **q3}
